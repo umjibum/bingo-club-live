@@ -2,9 +2,8 @@ const http = require('node:http');
 const os = require('node:os');
 const crypto = require('node:crypto');
 
-const codespaceOrigin = process.env.CODESPACES === 'true'
-  ? 'https://'+process.env.CODESPACE_NAME+'-3000.'+process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN
-  : null;
+const forwardedOrigin = port => 'https://'+process.env.CODESPACE_NAME+'-'+port+'.'+process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN;
+const codespaceOrigin = process.env.CODESPACES === 'true' ? forwardedOrigin(3000) : null;
 const port = codespaceOrigin ? 3000 : Number(process.env.PORT || 0);
 const addresses = Object.values(os.networkInterfaces()).flat()
   .filter(entry => entry.family === 'IPv4' && !entry.internal)
@@ -189,22 +188,13 @@ async function json(req) {
   return JSON.parse(text);
 }
 const page = require('node:fs').readFileSync(require('node:path').join(__dirname,'room.html'),'utf8');
-async function handle(req,res,publicOnly = false) {
+async function handle(req,res,publicOnly = false,privateHost = false) {
   const url = new URL(req.url,'http://localhost');
   const route = url.pathname;
   try {
     reveal();
-    const hostAccess = !publicOnly && (codespaceOrigin ? hostCookie(req) : isLocal(req));
+    const hostAccess = !publicOnly && (codespaceOrigin ? privateHost : isLocal(req));
     if (req.method === 'GET') {
-      if (codespaceOrigin && route === '/host' && url.searchParams.get('key') === secret) {
-        res.writeHead(303, {
-          Location:'/host',
-          'Set-Cookie':'host='+secret+'; Path=/; HttpOnly; SameSite=Lax; Secure',
-          'Referrer-Policy':'no-referrer',
-          'Cache-Control':'no-store'
-        }).end();
-        return;
-      }
       if (route === '/screen') {
         res.writeHead(302,{Location:hostAccess?'/host':'/join'}).end();
         return;
@@ -214,8 +204,8 @@ async function handle(req,res,publicOnly = false) {
           res.writeHead(302, {Location:'/join'}).end();
           return;
         }
-        if (!codespaceOrigin && (route === '/' || route === '/host')) {
-          res.setHeader('Set-Cookie','host='+secret+'; Path=/; HttpOnly; SameSite=Strict');
+        if (route === '/' || route === '/host') {
+          res.setHeader('Set-Cookie','host='+secret+'; Path=/; HttpOnly; SameSite=Strict'+(privateHost?'; Secure':''));
         }
         return respond(res,200,page,'text/html; charset=utf-8');
       }
@@ -285,7 +275,7 @@ async function handle(req,res,publicOnly = false) {
     respond(res,400,{error:'요청을 처리하지 못했어요.'});
   }
 }
-const server = http.createServer((req,res)=>handle(req,res));
+const server = http.createServer((req,res)=>handle(req,res,!!codespaceOrigin));
 server.on('error',error => {
   console.error(error.code === 'EADDRINUSE' ? '포트 '+port+'가 이미 사용 중입니다.' : error.message);
   process.exitCode = 1;
@@ -295,8 +285,14 @@ server.listen(port,'0.0.0.0',() => {
   const local = 'http://127.0.0.1:' + actualPort;
   if (codespaceOrigin) {
     joinUrls = [codespaceOrigin+'/join'];
-    console.log('Host (private, do not share): '+codespaceOrigin+'/host?key='+secret);
     console.log('Join: '+joinUrls[0]);
+    const hostServer = http.createServer((req,res)=>handle(req,res,false,true));
+    hostServer.on('error',error=>{
+      console.error(error.message);
+      server.close();
+      process.exitCode = 1;
+    });
+    hostServer.listen(3001,'0.0.0.0',()=>console.log('Host (private): '+forwardedOrigin(3001)+'/host'));
     return;
   }
   joinUrls = (addresses.length ? addresses.map(ip => 'http://' + ip + ':' + actualPort) : [local])
