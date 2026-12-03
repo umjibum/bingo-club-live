@@ -92,7 +92,7 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="font-black tracking-wider text-lg md:text-xl bg-gradient-to-r from-white via-indigo-200 to-lime-300 bg-clip-text text-transparent">BINGO CLUB</span>
-            <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">LIVE v6.0</span>
+            <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">LIVE v7.0</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">Google Apps Script 실시간 클라우드 빙고</p>
         </div>
@@ -520,6 +520,31 @@
       }
     }
 
+    async function gasJoinPlayer(pin, playerObj) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      try {
+        const params = new URLSearchParams({
+          action: 'join',
+          pin,
+          player: JSON.stringify(playerObj),
+          t: String(Date.now())
+        });
+        const res = await fetch(`${GAS_WEB_APP_URL}?${params.toString()}`, {
+          method: 'GET',
+          redirect: 'follow',
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data.ok ? data.room : null;
+      } catch (e) {
+        clearTimeout(timeoutId);
+        return null;
+      }
+    }
+
     async function gasPostAction(action, pin, payload, role) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 8000);
@@ -801,7 +826,7 @@
       if (!created) {
         btn.disabled = false;
         btn.textContent = '새 빙고방 개설하기 →';
-        alert('Apps Script 서버 응답이 지연되었거나 권한 설정이 필요합니다. 다시 시도해 주세요.');
+        alert('Apps Script 서버 응답이 지연되었습니다. 다시 시도해 주세요.');
         return;
       }
 
@@ -827,7 +852,7 @@
 
       const btn = document.getElementById('btnJoinRoom');
       btn.disabled = true;
-      btn.textContent = '빙고방 조회 중...';
+      btn.textContent = '빙고방 입장 처리 중...';
 
       const existing = await gasGetRoom(pin);
       if (!existing) {
@@ -855,23 +880,32 @@
       s.playerId = pid;
 
       if (!s.players[pid]) {
+        const board = generateBingoBoard();
+        const initialMarked = s.autoMark ? [...s.drawnNumbers] : [];
+        const evalRes = evaluateBoard(board, new Set(initialMarked));
         s.players[pid] = {
           id: pid,
           name,
-          board: generateBingoBoard(),
-          marked: [],
-          lines: 0,
-          reach: false,
+          board,
+          marked: initialMarked,
+          lines: evalRes.completedCount,
+          reach: evalRes.isReach,
           rank: null,
           joinedAt: Date.now()
         };
+      }
+
+      // 경량 join 액션을 통해 서버 시트에 참가자 즉시 등록
+      const updatedRoom = await gasJoinPlayer(pin, s.players[pid]);
+      if (updatedRoom) {
+        s.players = updatedRoom.players || s.players;
+        setConnStatus(true, 'Apps Script 실시간 연결됨');
       }
 
       document.getElementById('viewLobby').classList.add('hidden');
       document.getElementById('viewPlayer').classList.remove('hidden');
 
       if (s.autoMark) await syncAutoMarkForPlayer(pid);
-      else await saveRoomState(s);
 
       renderAll();
       subscribeRoom();
@@ -1093,6 +1127,7 @@
       };
       document.getElementById('previewJoinForm').classList.add('hidden');
       document.getElementById('previewBoardWrap').classList.remove('hidden');
+      await gasJoinPlayer(s.roomPin, s.players[pid]);
       await syncAutoMarkForPlayer(pid);
       renderAll();
     }
