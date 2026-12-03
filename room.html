@@ -56,10 +56,33 @@ header{border-color:#34394d}header strong{color:#deceff;font-size:.78rem;letter-
   .player .tile{height:clamp(22px,11dvh,44px)}
 }
 @media(orientation:landscape) and (min-width:650px){.host .orbit{width:min(78%,36dvh,242px)}.host .draw h2,.host .draw-state,.host #result{margin:2px 0}.host .draw .sound{margin:3px 0}.host .draw-progress{margin:2px 0 4px}.host .rank-setting{margin-top:4px}.host .qr{grid-template-rows:auto auto auto;align-content:center}.host .qr a{align-self:center}.host .ranks li:first-child{border-color:#e7c37d}}
+.draw{background:radial-gradient(ellipse at 50% 45%,#302454 0%,#191e32 58%,#151929 100%)}
+.draw::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(112deg,transparent 0 33px,#bda8fa10 34px 35px,transparent 36px 68px);mask-image:radial-gradient(ellipse,#000b,transparent 76%)}
+.orbit .motion-ring,.orbit .motion-flare{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.orbit .motion-ring{opacity:0;z-index:0;border:2px solid transparent;border-top-color:#dbcaff;border-right-color:#a98cf8;box-shadow:0 0 28px #bd94fa66,inset 0 0 18px #a88df94d}
+.orbit .motion-ring:nth-of-type(2){inset:-5%;border-top-color:#d6ff8e;border-right-color:transparent;border-left-color:#c1e97c90}
+.orbit.rolling .motion-ring{opacity:1;animation:motion-ring 1.45s linear infinite}
+.orbit.rolling .motion-ring:nth-of-type(2){animation:motion-ring 2.1s linear infinite reverse}
+.orbit.rolling .marble::before{box-shadow:0 0 17px #e0c0ffc9,-12px 0 15px #b88aff94}
+.orbit .motion-flare{opacity:0;z-index:2;border:2px solid #e8ffb0;box-shadow:0 0 36px #dfff9a9c,inset 0 0 22px #dfff9a69}
+.orbit.landed .motion-flare{animation:motion-wave .9s cubic-bezier(.15,.62,.27,1) both}
+.orbit.landed .motion-flare:nth-of-type(4){animation-delay:.12s}
+.draw-state{font-variant-numeric:tabular-nums}
+.award{background:radial-gradient(ellipse at 15% 125%,#713876 0,transparent 65%),linear-gradient(115deg,#311954,#292344 70%);border-color:#ead58a;box-shadow:0 0 18px #f5ca7933}
+.award::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,#ffe8b966 49%,transparent 68%);opacity:0;pointer-events:none}
+.award.arrived::after{animation:award-sweep .82s .14s ease-out both}
+.award.arrived strong{animation:award-rank .62s .08s cubic-bezier(.16,.87,.32,1.2) both}
+.ranks li.arrived{position:relative;overflow:hidden}
+.ranks li.arrived::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 27%,#ffe6b75c 49%,transparent 68%);animation:award-sweep .85s ease-out both}
+@keyframes motion-ring{to{transform:rotate(360deg)}}
+@keyframes motion-wave{0%{opacity:.9;transform:scale(.72)}75%{opacity:.25}100%{opacity:0;transform:scale(1.24)}}
+@keyframes award-sweep{0%{opacity:0;transform:translateX(-110%)}28%{opacity:1}90%,100%{opacity:0;transform:translateX(110%)}}
+@keyframes award-rank{from{opacity:0;transform:translateY(8px) scale(.76)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.orbit.rolling .motion-ring,.orbit.landed .motion-flare,.award.arrived::after,.award.arrived strong,.ranks li.arrived::after{animation:none}.orbit.rolling .motion-ring{opacity:.45}}
 </style></head>
 <body><main><header><strong>BINGO CLUB</strong><span id="role"></span></header>
 <div id="stage" hidden><div class="stage-heading"><h1>빙고 클럽</h1><p id="round"></p></div>
-<div class="cards"><section class="card draw"><h2>이번 번호</h2><div class="confetti" id="confetti" aria-hidden="true"></div><div class="orbit" id="orbit"><div class="ball" id="ball" aria-hidden="true">—</div><i class="marble" aria-hidden="true"></i><i class="marble" aria-hidden="true"></i><i class="marble" aria-hidden="true"></i></div><p class="draw-state" id="draw-state" role="status">추첨 대기</p><div id="draw-progress" class="draw-progress" aria-hidden="true" hidden><span></span></div><p id="result" role="status"></p><button id="sound" class="secondary sound" type="button" aria-pressed="false">효과음 켜기</button>
+<div class="cards"><section class="card draw"><h2>이번 번호</h2><div class="confetti" id="confetti" aria-hidden="true"></div><div class="orbit" id="orbit"><div class="ball" id="ball" aria-hidden="true">—</div><i class="marble" aria-hidden="true"></i><i class="marble" aria-hidden="true"></i><i class="marble" aria-hidden="true"></i><span class="motion-ring" aria-hidden="true"></span><span class="motion-ring" aria-hidden="true"></span><span class="motion-flare" aria-hidden="true"></span><span class="motion-flare" aria-hidden="true"></span></div><p class="draw-state" id="draw-state" role="status">추첨 대기</p><div id="draw-progress" class="draw-progress" aria-hidden="true" hidden><span></span></div><p id="result" role="status"></p><button id="sound" class="secondary sound" type="button" aria-pressed="false">효과음 켜기</button>
 <div id="controls" hidden><div class="actions"><button id="draw">번호 뽑기</button><button id="reset" class="secondary">새 라운드</button></div><label class="rank-setting">몇 위까지 뽑을까요? <select id="rank-limit" aria-label="뽑을 마지막 순위"></select></label></div></section>
 <section class="card qr"><h2>QR로 빙고방 참가</h2><p id="audience"></p><img id="qr" alt="참가자 접속 QR 코드"><a id="join-link"></a><br><select id="network" aria-label="참가 네트워크" hidden></select><p id="join-hint"></p></section></div>
 <section class="card ranked"><div class="meta"><h2>빙고 순위</h2><span id="rank-progress"></span></div><ol class="ranks" id="ranks"></ol></section>
@@ -159,6 +182,7 @@ function renderDraw(s,latest,key){
   if(s.drawing){
     if(!rolled){
       rolled=true;
+      orbit.classList.remove('landed');
       cue('roll');
       ball.className='ball rolling';
       orbit.classList.add('rolling');
@@ -175,7 +199,7 @@ function renderDraw(s,latest,key){
   }
   if(rolled||ballKey!==key){
     clearInterval(rollTimer);
-    orbit.classList.remove('rolling');
+    orbit.classList.remove('rolling','landed');
     progress.hidden=true;
     progress.classList.remove('active');
     ball.className='ball';
@@ -184,6 +208,7 @@ function renderDraw(s,latest,key){
       cue('reveal');
       void ball.offsetWidth;
       ball.classList.add('revealed');
+      orbit.classList.add('landed');
     }
     rolled=false;
     ballKey=key;
