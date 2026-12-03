@@ -92,7 +92,7 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="font-black tracking-wider text-lg md:text-xl bg-gradient-to-r from-white via-indigo-200 to-lime-300 bg-clip-text text-transparent">BINGO CLUB</span>
-            <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">LIVE v5.0 GAS</span>
+            <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">LIVE v6.0</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">Google Apps Script 실시간 클라우드 빙고</p>
         </div>
@@ -101,7 +101,7 @@
       <div class="flex items-center gap-2">
         <span id="connStatusBadge" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
           <span id="connDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="connStatusText">Apps Script 연결 대기</span>
+          <span id="connStatusText">Apps Script 준비됨</span>
         </span>
         <button id="btnTogglePreview" onclick="toggleMobilePreview()" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600/80 hover:bg-indigo-500 text-white border border-indigo-400/30 transition">
           📱 모바일 참가자 미리보기
@@ -470,7 +470,6 @@
   </div>
 
   <script>
-    // ▼ 여기에 배포한 Google Apps Script 웹 앱 URL을 붙여넣으세요
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzjdrgA7HP9b1SdguMH8RHsJF3Re4uDpvxy5BbgMdLGXVzJtQTw0pahQsT8byfl6vgE/exec';
 
     window.appState = {
@@ -505,30 +504,48 @@
       }
     }
 
-    // Google Apps Script API 호출
     async function gasGetRoom(pin) {
-      if (!GAS_WEB_APP_URL.startsWith('http')) return null;
-      const url = `${GAS_WEB_APP_URL}?action=get&pin=${encodeURIComponent(pin)}&t=${Date.now()}`;
-      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-      if (!res.ok) return null;
-      const data = await res.json();
-      return data.ok ? data.room : null;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      try {
+        const url = `${GAS_WEB_APP_URL}?action=get&pin=${encodeURIComponent(pin)}&t=${Date.now()}`;
+        const res = await fetch(url, { method: 'GET', redirect: 'follow', signal: controller.signal });
+        clearTimeout(timeoutId);
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data.ok ? data.room : null;
+      } catch (e) {
+        clearTimeout(timeoutId);
+        return null;
+      }
     }
 
     async function gasPostAction(action, pin, payload, role) {
-      if (!GAS_WEB_APP_URL.startsWith('http')) return null;
-      const res = await fetch(GAS_WEB_APP_URL, {
-        method: 'POST',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // CORS Preflight 회피
-        body: JSON.stringify({ action, pin, payload, role })
-      });
-      if (!res.ok) return null;
-      const data = await res.json();
-      return data.ok ? data.room : null;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      try {
+        const params = new URLSearchParams({
+          action,
+          pin,
+          role: role || 'player',
+          payload: JSON.stringify(payload),
+          t: String(Date.now())
+        });
+        const res = await fetch(`${GAS_WEB_APP_URL}?${params.toString()}`, {
+          method: 'GET',
+          redirect: 'follow',
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data.ok ? data.room : null;
+      } catch (e) {
+        clearTimeout(timeoutId);
+        return null;
+      }
     }
 
-    // Web Audio API 사운드
     let audioCtx = null;
     function getAudioCtx() {
       if (!audioCtx) {
@@ -752,11 +769,6 @@
     }
 
     async function createHostRoom() {
-      if (!GAS_WEB_APP_URL.startsWith('http')) {
-        alert('코드 하단의 GAS_WEB_APP_URL에 배포한 Google Apps Script 웹 앱 주소를 먼저 입력해 주세요!');
-        return;
-      }
-
       const btn = document.getElementById('btnCreateRoom');
       btn.disabled = true;
       btn.textContent = 'Google 시트에 빙고방 생성 중...';
@@ -789,7 +801,7 @@
       if (!created) {
         btn.disabled = false;
         btn.textContent = '새 빙고방 개설하기 →';
-        alert('Apps Script 서버 연결에 실패했습니다. 웹 앱 배포 권한이 "모든 사용자"로 설정되어 있는지 확인해 주세요.');
+        alert('Apps Script 서버 응답이 지연되었거나 권한 설정이 필요합니다. 다시 시도해 주세요.');
         return;
       }
 
@@ -1438,11 +1450,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      if (GAS_WEB_APP_URL.startsWith('http')) {
-        setConnStatus(true, 'Apps Script 준비됨');
-      } else {
-        setConnStatus(false, 'GAS URL 설정 필요');
-      }
+      setConnStatus(true, 'Apps Script 준비됨');
       const params = new URLSearchParams(window.location.search);
       const pinParam = params.get('pin');
       if (pinParam) {
