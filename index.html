@@ -1021,8 +1021,7 @@
 
     // 새 라운드 시작 (기존 접속자 유지 + 새 빙고판 일괄 배부)
     window.startNewRound = async () => {
-      if (!confirm('현재 접속한 참가자들을 유지한 채 새 라운드를 시작할까요?
-모든 참가자에게 새로운 빙고판이 배부됩니다.')) return;
+    if (!confirm('현재 접속한 참가자들을 유지한 채 새 라운드를 시작할까요?\n모든 참가자에게 새로운 빙고판이 배부됩니다.')) return;
       const s = window.appState;
       s.round += 1;
       s.drawnNumbers = [];
