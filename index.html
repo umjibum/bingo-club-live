@@ -92,7 +92,7 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="font-black tracking-wider text-lg md:text-xl bg-gradient-to-r from-white via-indigo-200 to-lime-300 bg-clip-text text-transparent">BINGO CLUB</span>
-            <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">LIVE v7.0</span>
+            <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">LIVE v8.0</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">Google Apps Script 실시간 클라우드 빙고</p>
         </div>
@@ -506,7 +506,7 @@
 
     async function gasGetRoom(pin) {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      const timeoutId = setTimeout(() => controller.abort(), 25000);
       try {
         const url = `${GAS_WEB_APP_URL}?action=get&pin=${encodeURIComponent(pin)}&t=${Date.now()}`;
         const res = await fetch(url, { method: 'GET', redirect: 'follow', signal: controller.signal });
@@ -522,12 +522,23 @@
 
     async function gasJoinPlayer(pin, playerObj) {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      const timeoutId = setTimeout(() => controller.abort(), 25000);
       try {
+        // 전송 용량 최소화 (board는 시드 기반으로 클라이언트에서 복원)
+        const lightPlayer = {
+          id: playerObj.id,
+          name: playerObj.name,
+          seed: playerObj.seed,
+          marked: playerObj.marked || [],
+          lines: playerObj.lines || 0,
+          reach: Boolean(playerObj.reach),
+          rank: playerObj.rank || null,
+          joinedAt: playerObj.joinedAt || Date.now()
+        };
         const params = new URLSearchParams({
           action: 'join',
           pin,
-          player: JSON.stringify(playerObj),
+          player: JSON.stringify(lightPlayer),
           t: String(Date.now())
         });
         const res = await fetch(`${GAS_WEB_APP_URL}?${params.toString()}`, {
@@ -547,13 +558,32 @@
 
     async function gasPostAction(action, pin, payload, role) {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      const timeoutId = setTimeout(() => controller.abort(), 25000);
       try {
+        // payload 경량화 (각 플레이어의 board 배열 제외하고 전송)
+        const lightPlayers = {};
+        if (payload.players) {
+          Object.keys(payload.players).forEach(pid => {
+            const p = payload.players[pid];
+            lightPlayers[pid] = {
+              id: p.id,
+              name: p.name,
+              seed: p.seed || pid,
+              marked: p.marked || [],
+              lines: p.lines || 0,
+              reach: Boolean(p.reach),
+              rank: p.rank || null,
+              joinedAt: p.joinedAt || 0
+            };
+          });
+        }
+        const lightPayload = { ...payload, players: lightPlayers };
+
         const params = new URLSearchParams({
           action,
           pin,
           role: role || 'player',
-          payload: JSON.stringify(payload),
+          payload: JSON.stringify(lightPayload),
           t: String(Date.now())
         });
         const res = await fetch(`${GAS_WEB_APP_URL}?${params.toString()}`, {
@@ -612,13 +642,29 @@
       return 'O';
     }
 
-    function generateBingoBoard() {
+    // 시드 기반 결정론적 5x5 빙고판 생성 (서버 전송량 절감)
+    function seededRandom(seedStr) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return function() {
+        h += h << 13; h ^= h >>> 7;
+        h += h << 3;  h ^= h >>> 17;
+        h += h << 5;
+        return (h >>> 0) / 4294967296;
+      };
+    }
+
+    function generateBingoBoard(seedStr) {
+      const rand = seededRandom(seedStr || String(Math.random()));
       const cols = [];
       for (let c = 0; c < 5; c++) {
         const min = c * 15 + 1;
         const pool = Array.from({ length: 15 }, (_, i) => min + i);
         for (let i = pool.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
+          const j = Math.floor(rand() * (i + 1));
           [pool[i], pool[j]] = [pool[j], pool[i]];
         }
         cols.push(pool.slice(0, 5));
@@ -630,6 +676,13 @@
         grid.push(row);
       }
       return grid;
+    }
+
+    function ensurePlayerBoard(p) {
+      if (!p.board) {
+        p.board = generateBingoBoard(`${p.seed || p.id}_r${window.appState.round}`);
+      }
+      return p.board;
     }
 
     function evaluateBoard(board, markedSet) {
@@ -715,7 +768,12 @@
       const prevWinnersLen = s.winners.length;
 
       if (s.role === 'host') {
-        s.players = { ...(remote.players || {}) };
+        const incomingPlayers = remote.players || {};
+        Object.keys(incomingPlayers).forEach(pid => {
+          ensurePlayerBoard(incomingPlayers[pid]);
+        });
+        s.players = incomingPlayers;
+
         const winnerMap = new Map();
         [...s.winners, ...(remote.winners || [])].forEach(w => {
           if (!winnerMap.has(w.playerId)) winnerMap.set(w.playerId, w);
@@ -733,9 +791,16 @@
 
         if (remote.players && remote.players[s.playerId]) {
           if (prevRound !== s.round) {
-            s.players[s.playerId] = remote.players[s.playerId];
+            const freshP = { ...remote.players[s.playerId], board: null };
+            ensurePlayerBoard(freshP);
+            s.players[s.playerId] = freshP;
           } else {
-            s.players = { ...remote.players, [s.playerId]: s.players[s.playerId] };
+            const currentLocal = s.players[s.playerId];
+            s.players = { ...remote.players };
+            if (currentLocal) {
+              s.players[s.playerId] = currentLocal;
+              ensurePlayerBoard(s.players[s.playerId]);
+            }
           }
         }
       }
@@ -763,6 +828,7 @@
       const s = window.appState;
       const p = s.players[pid];
       if (!p) return;
+      ensurePlayerBoard(p);
 
       const markedSet = new Set(p.marked || []);
       let changed = false;
@@ -796,7 +862,7 @@
     async function createHostRoom() {
       const btn = document.getElementById('btnCreateRoom');
       btn.disabled = true;
-      btn.textContent = 'Google 시트에 빙고방 생성 중...';
+      btn.textContent = 'Google 시트 깨우는 중 (최대 10초 소요)...';
 
       const s = window.appState;
       const pin = String(Math.floor(100000 + Math.random() * 900000));
@@ -826,7 +892,7 @@
       if (!created) {
         btn.disabled = false;
         btn.textContent = '새 빙고방 개설하기 →';
-        alert('Apps Script 서버 응답이 지연되었습니다. 다시 시도해 주세요.');
+        alert('Apps Script 서버 응답이 지연되었습니다. 방금 서버가 깨어났으니 한 번 더 눌러주세요!');
         return;
       }
 
@@ -880,12 +946,13 @@
       s.playerId = pid;
 
       if (!s.players[pid]) {
-        const board = generateBingoBoard();
+        const board = generateBingoBoard(`${pid}_r${s.round}`);
         const initialMarked = s.autoMark ? [...s.drawnNumbers] : [];
         const evalRes = evaluateBoard(board, new Set(initialMarked));
         s.players[pid] = {
           id: pid,
           name,
+          seed: pid,
           board,
           marked: initialMarked,
           lines: evalRes.completedCount,
@@ -893,11 +960,13 @@
           rank: null,
           joinedAt: Date.now()
         };
+      } else {
+        ensurePlayerBoard(s.players[pid]);
       }
 
-      // 경량 join 액션을 통해 서버 시트에 참가자 즉시 등록
       const updatedRoom = await gasJoinPlayer(pin, s.players[pid]);
       if (updatedRoom) {
+        Object.keys(updatedRoom.players || {}).forEach(k => ensurePlayerBoard(updatedRoom.players[k]));
         s.players = updatedRoom.players || s.players;
         setConnStatus(true, 'Apps Script 실시간 연결됨');
       }
@@ -983,6 +1052,7 @@
         if (s.autoMark) {
           Object.keys(s.players).forEach(pid => {
             const p = s.players[pid];
+            ensurePlayerBoard(p);
             const markedSet = new Set(p.marked || []);
             markedSet.add(picked);
             const res = evaluateBoard(p.board, markedSet);
@@ -1018,7 +1088,7 @@
       document.getElementById('drawnBallVisual').classList.add('hidden');
 
       Object.keys(s.players).forEach(pid => {
-        s.players[pid].board = generateBingoBoard();
+        s.players[pid].board = generateBingoBoard(`${pid}_r${s.round}`);
         s.players[pid].marked = [];
         s.players[pid].lines = 0;
         s.players[pid].reach = false;
@@ -1061,6 +1131,7 @@
       const pid = isPreview ? s.previewPlayerId : s.playerId;
       const p = s.players[pid];
       if (!p || !s.drawnNumbers.includes(num)) return;
+      ensurePlayerBoard(p);
 
       const markedSet = new Set(p.marked || []);
       if (markedSet.has(num)) markedSet.delete(num);
@@ -1118,7 +1189,8 @@
       s.players[pid] = {
         id: pid,
         name,
-        board: generateBingoBoard(),
+        seed: pid,
+        board: generateBingoBoard(`${pid}_r${s.round}`),
         marked: [...s.drawnNumbers],
         lines: 0,
         reach: false,
@@ -1221,6 +1293,7 @@
       const s = window.appState;
       const p = s.players[s.playerId];
       if (!p) return;
+      ensurePlayerBoard(p);
 
       document.getElementById('playerRoomBadge').textContent = `ROOM ${s.roomPin}`;
       document.getElementById('playerRoundBadge').textContent = `라운드 ${s.round}`;
@@ -1294,6 +1367,7 @@
       const s = window.appState;
       const p = s.players[s.previewPlayerId];
       if (!p) return;
+      ensurePlayerBoard(p);
 
       document.getElementById('previewPlayerName').textContent = p.name;
       const markedSet = new Set(p.marked || []);
