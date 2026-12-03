@@ -92,7 +92,7 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="font-black tracking-wider text-lg md:text-xl bg-gradient-to-r from-white via-indigo-200 to-lime-300 bg-clip-text text-transparent">BINGO CLUB</span>
-            <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">LIVE v2.0</span>
+            <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">LIVE v3.0</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">실시간 클라우드 동기화 라이브 추첨 플랫폼</p>
         </div>
@@ -100,7 +100,7 @@
 
       <div class="flex items-center gap-2">
         <span id="connStatusBadge" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="connDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span id="connStatusText">실시간 동기화 준비됨</span>
         </span>
         <button id="btnTogglePreview" onclick="toggleMobilePreview()" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600/80 hover:bg-indigo-500 text-white border border-indigo-400/30 transition">
@@ -159,7 +159,7 @@
                 </select>
               </div>
             </div>
-            <button type="button" onclick="createHostRoom()" class="w-full py-3.5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-lg shadow-indigo-600/30 transition active:scale-[0.99] cursor-pointer">
+            <button id="btnCreateRoom" type="button" onclick="createHostRoom()" class="w-full py-3.5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-lg shadow-indigo-600/30 transition active:scale-[0.99] cursor-pointer">
               새 빙고방 개설하기 →
             </button>
           </div>
@@ -172,17 +172,17 @@
             </div>
             <h2 class="text-xl font-extrabold mb-2">참가자 (Player)로 입장하기</h2>
             <p class="text-sm text-slate-400 leading-relaxed mb-5">
-              진행자 화면의 QR 코드를 스캔하거나 6자리 참여 코드와 닉네임을 입력해 나만의 빙고판을 받으세요.
+              진행자 화면의 QR 코드를 스캔하거나 참여 코드와 닉네임을 입력해 나만의 빙고판을 받으세요.
             </p>
           </div>
           <div class="space-y-3">
             <div>
-              <input id="joinPinInput" type="text" maxlength="6" placeholder="6자리 참여 코드 (예: 482910)" class="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-700 focus:border-lime-400 focus:outline-none text-center font-black tracking-[0.25em] text-lg uppercase" />
+              <input id="joinPinInput" type="text" maxlength="6" placeholder="6자리 참여 코드" class="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-700 focus:border-lime-400 focus:outline-none text-center font-black tracking-[0.25em] text-lg uppercase" />
             </div>
             <div>
               <input id="joinNameInput" type="text" maxlength="12" placeholder="참가자 닉네임 입력" class="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-700 focus:border-lime-400 focus:outline-none text-sm font-semibold" />
             </div>
-            <button type="button" onclick="joinAsPlayer()" class="w-full py-3.5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-lime-400 to-emerald-500 hover:from-lime-300 hover:to-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/25 transition active:scale-[0.99] cursor-pointer">
+            <button id="btnJoinRoom" type="button" onclick="joinAsPlayer()" class="w-full py-3.5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-lime-400 to-emerald-500 hover:from-lime-300 hover:to-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/25 transition active:scale-[0.99] cursor-pointer">
               빙고판 받고 입장하기 →
             </button>
           </div>
@@ -350,23 +350,9 @@
                     복사
                   </button>
                 </div>
-
-                <div class="pt-1">
-                  <button type="button" onclick="toggleCustomDomainBox()" class="text-[11px] text-amber-300 hover:text-amber-200 font-semibold flex items-center gap-1">
-                    <span>⚙️ GitHub Pages 등 배포 주소로 QR 연결하기</span>
-                  </button>
-                  <div id="customDomainBox" class="hidden mt-2 p-2.5 rounded-xl bg-slate-950/90 border border-amber-400/30 space-y-2">
-                    <p class="text-[11px] text-slate-400 leading-snug">
-                      미리보기 창 대신 실제 배포한 공개 URL을 입력하면 스마트폰 QR 스캔 시 해당 주소로 즉시 연결됩니다.
-                    </p>
-                    <div class="flex gap-1.5">
-                      <input id="customDomainInput" type="url" placeholder="https://umjibum.github.io/bingo-club-live/" class="w-full text-xs bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:border-amber-400 focus:outline-none" />
-                      <button type="button" onclick="applyCustomDomain()" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">
-                        적용
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                <p class="text-[11px] text-slate-400">
+                  스마트폰 카메라로 우측 QR 코드를 스캔하면 별도 입력 없이 바로 닉네임 입력창이 열립니다.
+                </p>
               </div>
 
               <div class="shrink-0 bg-white p-2.5 rounded-2xl shadow-xl">
@@ -484,11 +470,13 @@
   </div>
 
   <script>
-    const CLOUD_API_BASE = 'https://kvdb.io/A2k9BingoClubLiveSync2026';
+    // CORS 지원 실시간 JSON 클라우드 동기화 (jsonblob.com REST API + 로컬 폴백)
+    const JSONBLOB_API = 'https://jsonblob.com/api/jsonBlob';
 
     window.appState = {
       role: null,
       roomPin: null,
+      blobId: null, // 클라우드 실시간 저장소 ID
       round: 1,
       targetRanks: 3,
       targetLines: 1,
@@ -497,7 +485,6 @@
       players: {},
       winners: [],
       lastAppeal: null,
-      customDomain: localStorage.getItem('bingo_custom_domain') || '',
       soundOn: true,
       playerId: null,
       playerName: '',
@@ -505,12 +492,25 @@
       isSpinning: false,
       autoTimer: null,
       autoCountdown: 0,
-      lastUpdatedAt: 0
+      lastUpdatedAt: 0,
+      isSyncing: false
     };
 
     let bc = null;
-    try { bc = new BroadcastChannel('bingo_club_live_channel'); } catch (e) {}
+    try { bc = new BroadcastChannel('bingo_club_live_v3'); } catch (e) {}
 
+    function setConnStatus(ok, text) {
+      const dot = document.getElementById('connDot');
+      const label = document.getElementById('connStatusText');
+      if (label) label.textContent = text;
+      if (dot) {
+        dot.className = ok
+          ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
+          : 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+      }
+    }
+
+    // 사운드 신디사이저
     let audioCtx = null;
     function getAudioCtx() {
       if (!audioCtx) {
@@ -600,11 +600,113 @@
       return { completedCount, isReach, winningCoords };
     }
 
-    async function saveRoomState(pin, stateObj) {
-      const now = Date.now();
-      stateObj.lastUpdatedAt = now;
-      const payload = {
+    // 최신 서버 상태와 로컬 변경사항을 병합하여 데이터 유실(덮어쓰기 충돌) 방지
+    function mergeStates(remote, local) {
+      if (!remote) return local;
+      if (!local) return remote;
+
+      // 라운드가 더 높은 쪽 기준
+      if ((remote.round || 1) > (local.round || 1)) {
+        return remote;
+      }
+      if ((local.round || 1) > (remote.round || 1)) {
+        return local;
+      }
+
+      const mergedPlayers = { ...(remote.players || {}), ...(local.players || {}) };
+      // 각 참가자별로 더 진행된 마킹 상태 보존
+      Object.keys(mergedPlayers).forEach(pid => {
+        const rp = remote.players?.[pid];
+        const lp = local.players?.[pid];
+        if (rp && lp) {
+          const unionMarked = Array.from(new Set([...(rp.marked || []), ...(lp.marked || [])]));
+          const evalRes = evaluateBoard(lp.board || rp.board, new Set(unionMarked));
+          mergedPlayers[pid] = {
+            ...rp,
+            ...lp,
+            marked: unionMarked,
+            lines: evalRes.completedCount,
+            reach: evalRes.isReach,
+            rank: lp.rank || rp.rank || null
+          };
+        }
+      });
+
+      // 당첨자 순위 병합 (중복 제거)
+      const winnerMap = new Map();
+      [...(remote.winners || []), ...(local.winners || [])].forEach(w => {
+        if (!winnerMap.has(w.playerId)) winnerMap.set(w.playerId, w);
+      });
+      const mergedWinners = Array.from(winnerMap.values()).sort((a, b) => a.rank - b.rank);
+
+      // 추첨 번호는 진행자(Host)가 기준이므로 더 길거나 최신인 배열 채택
+      const drawn = (remote.drawnNumbers?.length || 0) >= (local.drawnNumbers?.length || 0)
+        ? (remote.drawnNumbers || [])
+        : (local.drawnNumbers || []);
+
+      const appeal = (remote.lastAppeal?.time || 0) >= (local.lastAppeal?.time || 0)
+        ? remote.lastAppeal
+        : local.lastAppeal;
+
+      return {
+        pin: local.pin || remote.pin,
+        blobId: local.blobId || remote.blobId,
+        round: local.round,
+        targetRanks: local.role === 'host' ? local.targetRanks : (remote.targetRanks || local.targetRanks),
+        targetLines: local.role === 'host' ? local.targetLines : (remote.targetLines || local.targetLines),
+        autoMark: local.role === 'host' ? local.autoMark : (remote.autoMark !== undefined ? remote.autoMark : local.autoMark),
+        drawnNumbers: drawn,
+        players: mergedPlayers,
+        winners: mergedWinners,
+        lastAppeal: appeal,
+        updatedAt: Date.now()
+      };
+    }
+
+    async function createCloudBlob(initialPayload) {
+      const res = await fetch(JSONBLOB_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(initialPayload)
+      });
+      if (!res.ok) throw new Error('Cloud create failed');
+      const loc = res.headers.get('Location') || res.headers.get('location') || res.headers.get('X-jsonblob');
+      if (loc) {
+        const parts = loc.split('/');
+        return parts[parts.length - 1];
+      }
+      throw new Error('No blob id returned');
+    }
+
+    async function fetchCloudBlob(blobId) {
+      if (!blobId) return null;
+      const res = await fetch(`${JSONBLOB_API}/${blobId}`, {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' },
+        cache: 'no-store'
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    }
+
+    async function updateCloudBlob(blobId, payload) {
+      if (!blobId) return false;
+      const res = await fetch(`${JSONBLOB_API}/${blobId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      return res.ok;
+    }
+
+    // 클라우드와 병합 저장
+    async function saveRoomState(stateObj) {
+      const pin = stateObj.roomPin;
+      if (!pin) return;
+
+      const localPayload = {
         pin,
+        blobId: stateObj.blobId,
         round: stateObj.round,
         targetRanks: stateObj.targetRanks,
         targetLines: stateObj.targetLines,
@@ -613,71 +715,107 @@
         players: stateObj.players,
         winners: stateObj.winners,
         lastAppeal: stateObj.lastAppeal || null,
-        updatedAt: now
+        updatedAt: Date.now()
       };
-      try {
-        localStorage.setItem(`bingo_room_${pin}`, JSON.stringify(payload));
-        if (bc) bc.postMessage({ type: 'SYNC_ROOM', payload });
-      } catch (e) {}
 
       try {
-        await fetch(`${CLOUD_API_BASE}/room_${pin}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
+        localStorage.setItem(`bingo_room_${pin}`, JSON.stringify(localPayload));
+        if (bc) bc.postMessage({ type: 'SYNC_ROOM', payload: localPayload });
       } catch (e) {}
-    }
 
-    async function loadRoomState(pin) {
-      try {
-        const res = await fetch(`${CLOUD_API_BASE}/room_${pin}`, { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.pin === pin) return data;
+      if (stateObj.blobId) {
+        try {
+          const remote = await fetchCloudBlob(stateObj.blobId);
+          const merged = stateObj.role === 'host'
+            ? mergeStates(remote, { ...localPayload, role: 'host' })
+            : mergeStates(remote, localPayload);
+
+          // 로컬 stateObj도 최신 병합본으로 갱신
+          stateObj.players = merged.players;
+          stateObj.winners = merged.winners;
+          stateObj.drawnNumbers = merged.drawnNumbers;
+          stateObj.lastUpdatedAt = merged.updatedAt;
+
+          const ok = await updateCloudBlob(stateObj.blobId, merged);
+          if (ok) setConnStatus(true, '클라우드 실시간 연결됨');
+        } catch (err) {
+          setConnStatus(false, '네트워크 재연결 중...');
         }
-      } catch (e) {}
-      try {
-        const raw = localStorage.getItem(`bingo_room_${pin}`);
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) { return null; }
+      }
     }
 
     let pollTimer = null;
-    function subscribeRoom(pin) {
+    function subscribeRoom() {
+      const s = window.appState;
       if (bc) {
         bc.onmessage = (ev) => {
-          if (ev.data && ev.data.type === 'SYNC_ROOM' && ev.data.payload.pin === pin) applyIncomingState(ev.data.payload);
+          if (ev.data && ev.data.type === 'SYNC_ROOM' && ev.data.payload.pin === s.roomPin) {
+            applyIncomingState(ev.data.payload);
+          }
         };
       }
-      window.addEventListener('storage', (e) => {
-        if (e.key === `bingo_room_${pin}` && e.newValue) applyIncomingState(JSON.parse(e.newValue));
-      });
 
       if (pollTimer) clearInterval(pollTimer);
       pollTimer = setInterval(async () => {
-        const remote = await loadRoomState(pin);
-        if (remote && remote.updatedAt > window.appState.lastUpdatedAt) applyIncomingState(remote);
-      }, 1500);
+        if (!s.blobId || s.isSyncing) return;
+        s.isSyncing = true;
+        try {
+          const remote = await fetchCloudBlob(s.blobId);
+          if (remote) {
+            setConnStatus(true, '클라우드 실시간 연결됨');
+            applyIncomingState(remote);
+          }
+        } catch (e) {
+          setConnStatus(false, '동기화 지연 중...');
+        } finally {
+          s.isSyncing = false;
+        }
+      }, 1200);
     }
 
     let lastHandledAppealTime = 0;
-    function applyIncomingState(data) {
+    function applyIncomingState(remote) {
       const s = window.appState;
       const prevWinnersLen = s.winners.length;
 
-      s.lastUpdatedAt = data.updatedAt || Date.now();
-      s.round = data.round || 1;
-      s.targetRanks = data.targetRanks || 3;
-      s.targetLines = data.targetLines || 1;
-      s.autoMark = data.autoMark !== undefined ? data.autoMark : true;
-      s.drawnNumbers = data.drawnNumbers || [];
-      s.players = data.players || {};
-      s.winners = data.winners || [];
-      s.lastAppeal = data.lastAppeal || null;
+      // 진행자(Host)는 자신의 추첨/설정 권한을 우선하고 참가자 목록·당첨자·어필을 병합
+      if (s.role === 'host') {
+        s.players = { ...(remote.players || {}) };
+        if (s.previewPlayerId && !s.players[s.previewPlayerId]) {
+          // 미리보기 플레이어 보존
+        }
+        const winnerMap = new Map();
+        [...s.winners, ...(remote.winners || [])].forEach(w => {
+          if (!winnerMap.has(w.playerId)) winnerMap.set(w.playerId, w);
+        });
+        s.winners = Array.from(winnerMap.values()).sort((a, b) => a.rank - b.rank);
+        s.lastAppeal = remote.lastAppeal || s.lastAppeal;
+      } else {
+        // 참가자(Player)는 진행자의 라운드, 설정, 추첨 번호를 즉시 반영
+        const prevRound = s.round;
+        s.round = remote.round || 1;
+        s.targetRanks = remote.targetRanks || 3;
+        s.targetLines = remote.targetLines || 1;
+        s.autoMark = remote.autoMark !== undefined ? remote.autoMark : true;
+        s.drawnNumbers = remote.drawnNumbers || [];
+        s.winners = remote.winners || [];
 
-      if (s.role === 'player' && s.playerId && s.players[s.playerId] && s.autoMark) syncAutoMarkForPlayer(s.playerId);
-      if (s.previewPlayerId && s.players[s.previewPlayerId] && s.autoMark) syncAutoMarkForPlayer(s.previewPlayerId);
+        // 새 라운드가 시작되어 진행자가 새 보드를 발급했거나 초기화한 경우 반영
+        if (remote.players && remote.players[s.playerId]) {
+          if (prevRound !== s.round) {
+            s.players[s.playerId] = remote.players[s.playerId];
+          } else {
+            s.players = { ...remote.players, [s.playerId]: s.players[s.playerId] };
+          }
+        }
+      }
+
+      if (s.role === 'player' && s.playerId && s.players[s.playerId] && s.autoMark) {
+        syncAutoMarkForPlayer(s.playerId);
+      }
+      if (s.previewPlayerId && s.players[s.previewPlayerId] && s.autoMark) {
+        syncAutoMarkForPlayer(s.previewPlayerId);
+      }
 
       if (s.role === 'host' && s.lastAppeal && s.lastAppeal.time > lastHandledAppealTime) {
         lastHandledAppealTime = s.lastAppeal.time;
@@ -705,13 +843,15 @@
       });
 
       const evalRes = evaluateBoard(p.board, markedSet);
-      if (changed || p.lines !== evalRes.completedCount || p.reach !== evalRes.isReach) {
+      const alreadyWinner = s.winners.some(w => w.playerId === pid);
+      const reachedGoal = !alreadyWinner && evalRes.completedCount >= s.targetLines && s.winners.length < s.targetRanks;
+
+      if (changed || p.lines !== evalRes.completedCount || p.reach !== evalRes.isReach || reachedGoal) {
         p.marked = Array.from(markedSet);
         p.lines = evalRes.completedCount;
         p.reach = evalRes.isReach;
 
-        const alreadyWinner = s.winners.some(w => w.playerId === pid);
-        if (!alreadyWinner && p.lines >= s.targetLines && s.winners.length < s.targetRanks) {
+        if (reachedGoal) {
           const newRank = s.winners.length + 1;
           p.rank = newRank;
           s.winners.push({
@@ -721,11 +861,16 @@
             time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
           });
         }
-        await saveRoomState(s.roomPin, s);
+        await saveRoomState(s);
       }
     }
 
+    // 1. 진행자 방 개설
     async function createHostRoom() {
+      const btn = document.getElementById('btnCreateRoom');
+      btn.disabled = true;
+      btn.textContent = '클라우드 방 생성 중...';
+
       const s = window.appState;
       const pin = String(Math.floor(100000 + Math.random() * 900000));
       s.role = 'host';
@@ -737,6 +882,27 @@
       s.players = {};
       s.winners = [];
 
+      const initialPayload = {
+        pin,
+        round: s.round,
+        targetRanks: s.targetRanks,
+        targetLines: s.targetLines,
+        autoMark: s.autoMark,
+        drawnNumbers: [],
+        players: {},
+        winners: [],
+        lastAppeal: null,
+        updatedAt: Date.now()
+      };
+
+      try {
+        const blobId = await createCloudBlob(initialPayload);
+        s.blobId = blobId;
+        setConnStatus(true, '클라우드 실시간 연결됨');
+      } catch (e) {
+        setConnStatus(false, '로컬 모드로 실행됨');
+      }
+
       document.getElementById('hostTargetRanks').value = String(s.targetRanks);
       document.getElementById('hostTargetLines').value = String(s.targetLines);
 
@@ -747,37 +913,58 @@
       initMachineBalls();
       updateQrAndUrl();
       renderAll();
-
-      await saveRoomState(pin, s);
-      subscribeRoom(pin);
+      subscribeRoom();
     }
 
+    // 2. 참가자 입장
     async function joinAsPlayer() {
       const pin = document.getElementById('joinPinInput').value.trim();
       const name = document.getElementById('joinNameInput').value.trim();
       if (pin.length !== 6) { alert('6자리 참여 코드를 정확히 입력해주세요.'); return; }
       if (!name) { alert('참가자 닉네임을 입력해주세요.'); return; }
 
-      const existing = await loadRoomState(pin);
+      const btn = document.getElementById('btnJoinRoom');
+      btn.disabled = true;
+      btn.textContent = '빙고방 연결 중...';
+
       const s = window.appState;
+      const params = new URLSearchParams(window.location.search);
+      const blobParam = params.get('b') || localStorage.getItem(`bingo_blob_${pin}`);
+      s.blobId = blobParam || null;
+
+      let existing = null;
+      if (s.blobId) {
+        existing = await fetchCloudBlob(s.blobId);
+      }
+      if (!existing) {
+        try {
+          const raw = localStorage.getItem(`bingo_room_${pin}`);
+          if (raw) existing = JSON.parse(raw);
+        } catch (e) {}
+      }
+
+      if (!existing) {
+        btn.disabled = false;
+        btn.textContent = '빙고판 받고 입장하기 →';
+        alert('해당 빙고방을 찾을 수 없습니다. 진행자 화면의 QR 코드를 다시 스캔해 주세요.');
+        return;
+      }
+
       s.role = 'player';
       s.roomPin = pin;
       s.playerName = name;
+      s.round = existing.round || 1;
+      s.targetRanks = existing.targetRanks || 3;
+      s.targetLines = existing.targetLines || 1;
+      s.autoMark = existing.autoMark !== undefined ? existing.autoMark : true;
+      s.drawnNumbers = existing.drawnNumbers || [];
+      s.players = existing.players || {};
+      s.winners = existing.winners || [];
 
       const savedPid = localStorage.getItem(`bingo_pid_${pin}_${name}`);
       const pid = savedPid || ('p_' + Math.random().toString(36).substring(2, 9));
       localStorage.setItem(`bingo_pid_${pin}_${name}`, pid);
       s.playerId = pid;
-
-      if (existing) {
-        s.round = existing.round || 1;
-        s.targetRanks = existing.targetRanks || 3;
-        s.targetLines = existing.targetLines || 1;
-        s.autoMark = existing.autoMark !== undefined ? existing.autoMark : true;
-        s.drawnNumbers = existing.drawnNumbers || [];
-        s.players = existing.players || {};
-        s.winners = existing.winners || [];
-      }
 
       if (!s.players[pid]) {
         s.players[pid] = {
@@ -794,20 +981,26 @@
 
       document.getElementById('viewLobby').classList.add('hidden');
       document.getElementById('viewPlayer').classList.remove('hidden');
-      renderAll();
 
-      await saveRoomState(pin, s);
-      subscribeRoom(pin);
-      if (s.autoMark) await syncAutoMarkForPlayer(pid);
+      if (s.autoMark) {
+        await syncAutoMarkForPlayer(pid);
+      } else {
+        await saveRoomState(s);
+      }
+
+      renderAll();
+      subscribeRoom();
     }
 
+    // QR 코드에 방 코드(pin)와 클라우드 ID(b)를 함께 담아 어느 폰에서도 즉시 연결
     function updateQrAndUrl() {
       const s = window.appState;
       if (!s.roomPin) return;
 
-      let baseUrl = s.customDomain ? s.customDomain.trim() : window.location.href.split('?')[0];
-      if (baseUrl.endsWith('/')) baseUrl = baseUrl.slice(0, -1);
-      const joinUrl = `${baseUrl}?pin=${s.roomPin}`;
+      const baseUrl = window.location.href.split('?')[0];
+      const joinUrl = s.blobId
+        ? `${baseUrl}?pin=${s.roomPin}&b=${s.blobId}`
+        : `${baseUrl}?pin=${s.roomPin}`;
 
       document.getElementById('shareUrlDisplay').value = joinUrl;
       document.getElementById('hostRoomPinText').textContent = s.roomPin;
@@ -821,23 +1014,9 @@
           height: 104,
           colorDark: "#0f172a",
           colorLight: "#ffffff",
-          correctLevel: QRCode.CorrectLevel.M
+          correctLevel: QRCode.CorrectLevel.L
         });
       }
-    }
-
-    function toggleCustomDomainBox() {
-      const box = document.getElementById('customDomainBox');
-      box.classList.toggle('hidden');
-      document.getElementById('customDomainInput').value = window.appState.customDomain;
-    }
-
-    function applyCustomDomain() {
-      const val = document.getElementById('customDomainInput').value.trim();
-      window.appState.customDomain = val;
-      localStorage.setItem('bingo_custom_domain', val);
-      updateQrAndUrl();
-      alert(val ? '지정한 배포 도메인 주소로 QR 코드가 업데이트되었습니다!' : '기본 현재 주소로 복원되었습니다.');
     }
 
     function copyShareUrl() {
@@ -853,7 +1032,7 @@
       s.targetLines = parseInt(document.getElementById('hostTargetLines').value, 10);
       s.autoMark = document.getElementById('hostAutoMark').value === 'true';
       renderAll();
-      await saveRoomState(s.roomPin, s);
+      await saveRoomState(s);
     }
 
     async function drawNextBall() {
@@ -911,7 +1090,7 @@
         }
 
         renderAll();
-        await saveRoomState(s.roomPin, s);
+        await saveRoomState(s);
       }, 850);
     }
 
@@ -932,7 +1111,7 @@
       });
 
       renderAll();
-      await saveRoomState(s.roomPin, s);
+      await saveRoomState(s);
     }
 
     function resetAutoDrawTimer() {
@@ -992,7 +1171,7 @@
       }
 
       renderAll();
-      await saveRoomState(s.roomPin, s);
+      await saveRoomState(s);
     }
 
     async function sendReachAppeal(isPreview = false) {
@@ -1002,7 +1181,7 @@
       if (!p) return;
       s.lastAppeal = { playerId: pid, name: p.name, time: Date.now() };
       if (s.role === 'host') showAppealToast(p.name);
-      await saveRoomState(s.roomPin, s);
+      await saveRoomState(s);
     }
 
     function showAppealToast(name) {
@@ -1394,6 +1573,10 @@
     window.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
       const pinParam = params.get('pin');
+      const blobParam = params.get('b');
+      if (pinParam && blobParam) {
+        localStorage.setItem(`bingo_blob_${pinParam}`, blobParam);
+      }
       if (pinParam) {
         document.getElementById('joinPinInput').value = pinParam;
         document.getElementById('joinNameInput').focus();
