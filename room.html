@@ -79,6 +79,18 @@ header{border-color:#34394d}header strong{color:#deceff;font-size:.78rem;letter-
 @keyframes award-sweep{0%{opacity:0;transform:translateX(-110%)}28%{opacity:1}90%,100%{opacity:0;transform:translateX(110%)}}
 @keyframes award-rank{from{opacity:0;transform:translateY(8px) scale(.76)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.orbit.rolling .motion-ring,.orbit.landed .motion-flare,.award.arrived::after,.award.arrived strong,.ranks li.arrived::after{animation:none}.orbit.rolling .motion-ring{opacity:.45}}
+#victory-stage{position:fixed;inset:0;z-index:1000;overflow:hidden;isolation:isolate;display:grid;place-items:center;text-align:center;color:#fff5dc;background:radial-gradient(ellipse at 48% 53%,#7147c1 0%,#392875 45%,#151333 96%);font-family:system-ui,sans-serif}
+#victory-stage::before{content:"";position:absolute;z-index:-2;width:180vmax;height:180vmax;background:repeating-conic-gradient(from 6deg,#b9a0ff16 0deg 8deg,transparent 8deg 22deg);animation:ray-turn 30s linear infinite}
+#victory-stage::after{content:"";position:absolute;inset:10px;border:1px solid #fff3;pointer-events:none}
+.victory-copy{position:relative;z-index:2;width:min(94vw,840px);pointer-events:none}
+.victory-word{display:block;font:italic 1000 clamp(4.3rem,17vw,12rem)/.95 "Arial Black",system-ui,sans-serif;letter-spacing:-.08em;color:#fff3c0;transform:rotate(-7deg);text-shadow:2px 3px #362054,4px 5px #362054,6px 7px #fc568c,8px 9px #fc568c,10px 11px #35204f;animation:title-stamp .65s cubic-bezier(.17,.8,.24,1.17) both}
+.victory-person{display:inline-block;margin:clamp(24px,6vh,52px) 8px 0;background:#e1ff9a;color:#202232;border:2px solid #29213b;border-radius:5px;box-shadow:5px 5px #241b43;padding:.32em .78em;font-size:clamp(1.2rem,4.3vw,2.6rem);font-weight:950;overflow-wrap:anywhere}
+.victory-actions{display:flex;gap:10px;justify-content:center;position:absolute;z-index:4;bottom:max(25px,7vh)}.victory-actions button{background:#201638;color:#fff;border:1px solid #f7eaff70;border-radius:999px;padding:10px 19px}
+.paper-field{position:absolute;z-index:1;inset:0;pointer-events:none}.paper-field i{position:absolute;top:0;left:var(--left);width:var(--width);height:var(--height);background:var(--ink);border-radius:2px;animation:paper-fall var(--period) var(--delay) linear infinite}.paper-field i.star{width:19px;height:19px;clip-path:polygon(50% 0,61% 34%,98% 36%,69% 59%,80% 96%,50% 74%,20% 96%,31% 59%,2% 36%,39% 34%)}
+@keyframes paper-fall{0%{transform:translate3d(0,-5vh,0) rotate(0)}50%{transform:translate3d(var(--drift),48vh,0) rotate(175deg) rotateY(55deg)}100%{transform:translate3d(0,104vh,0) rotate(390deg)}}
+@keyframes ray-turn{to{transform:rotate(360deg)}}@keyframes title-stamp{from{transform:rotate(-13deg) scale(.55);opacity:.2}to{transform:rotate(-7deg) scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){#victory-stage::before,.victory-word,.paper-field i{animation:none}.paper-field i{top:var(--still);transform:rotate(var(--tilt))}}
+body:has(#victory-stage){overflow:hidden}
 </style></head>
 <body><main><header><strong>BINGO CLUB</strong><span id="role"></span></header>
 <div id="stage" hidden><div class="stage-heading"><h1>빙고 클럽</h1><p id="round"></p></div>
@@ -145,6 +157,34 @@ async function setSound(enabled,preview=false){
 }
 soundButton.addEventListener('click',()=>setSound(!soundOn,true));
 for(let rank=1;rank<=10;rank++) $('rank-limit').add(new Option(rank+'위',rank));
+let victoryTimer;
+function showVictory(winners){
+  clearTimeout(victoryTimer);
+  document.getElementById('victory-stage')?.remove();
+  const stage=document.createElement('section');
+  stage.id='victory-stage';
+  stage.setAttribute('aria-label','빙고 입상 발표');
+  stage.innerHTML='<div class="paper-field" aria-hidden="true"></div><div class="victory-copy"><strong class="victory-word">BINGO!</strong><div class="victory-person" role="status"></div></div><div class="victory-actions"><button type="button">게임 화면으로</button></div>';
+  stage.querySelector('.victory-person').textContent=winners.map(p=>p.rank+'위 · '+p.name).join(' / ');
+  const field=stage.querySelector('.paper-field');
+  const colors=['#ffdc57','#f55f9a','#91f4de','#d5ff8e','#b8a6ff','#fff4de'];
+  for(let i=0;i<110;i++){
+    const paper=document.createElement('i');
+    const duration=3+Math.random()*3;
+    const vars={left:Math.random()*100+'%',width:5+Math.random()*7+'px',height:9+Math.random()*12+'px',ink:colors[i%colors.length],period:duration+'s',delay:-Math.random()*duration+'s',drift:(Math.random()-.5)*115+'px',still:Math.random()*100+'%',tilt:Math.random()*180+'deg'};
+    for(const [key,value] of Object.entries(vars))paper.style.setProperty('--'+key,value);
+    if(i%8===0)paper.className='star';
+    field.append(paper);
+  }
+  stage.querySelector('button').onclick=()=>stage.remove();
+  document.body.append(stage);
+  if(typeof playPreview==='function'){
+    const again=document.createElement('button');
+    again.textContent='다시 재생';
+    again.onclick=()=>{stage.remove();replay.disabled=false;playPreview()};
+    stage.querySelector('.victory-actions').append(again);
+  }else victoryTimer=setTimeout(()=>stage.remove(),6500);
+}
 function celebrate(target='confetti'){
   if(reducedMotion.matches)return;
   const colors=['#fde399','#c4f98b','#d9bbff','#fb9fb4','#8aeeff'];
@@ -173,6 +213,7 @@ function renderAward(player,round){
   void award.offsetWidth;
   award.classList.add('arrived');
   celebrate('award-confetti');
+  showVictory([player]);
   cue('bingo');
 }
 function renderDraw(s,latest,key){
@@ -234,6 +275,7 @@ function renderRanks(s){
   $('ranks').replaceChildren(...rows);
   $('rank-progress').textContent=s.placements.length+' / '+s.rankLimit+'명 확정';
   if(newPlacement){
+    showVictory(s.placements.slice(announced));
     celebrate();
     cue('bingo');
   }
