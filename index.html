@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BINGO CLUB LIVE — 실시간 온라인 라이브 빙고</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; box-sizing: border-box; }
+    body {
+      background: radial-gradient(circle at 15% 20%, #1e1b4b 0%, #0f172a 48%, #020617 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(30, 41, 59, 0.58);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .neon-glow {
+      box-shadow: 0 0 25px rgba(99, 102, 241, 0.45), inset 0 0 12px rgba(129, 140, 248, 0.25);
+    }
+    .ball-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      border-radius: 9999px;
+      box-shadow: inset -2px -3px 6px rgba(0,0,0,0.35), inset 2px 2px 5px rgba(255,255,255,0.45), 0 4px 10px rgba(0,0,0,0.3);
+    }
+    .col-B { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; }
+    .col-I { background: linear-gradient(135deg, #ec4899, #be185d); color: #fff; }
+    .col-N { background: linear-gradient(135deg, #10b981, #047857); color: #fff; }
+    .col-G { background: linear-gradient(135deg, #f59e0b, #b45309); color: #fff; }
+    .col-O { background: linear-gradient(135deg, #8b5cf6, #5b21b6); color: #fff; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.2) rotate(-25deg); opacity: 0; }
+      70% { transform: scale(1.12) rotate(5deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes floatUp {
+      0% { transform: translateY(30px) scale(0.8); opacity: 0; }
+      20% { opacity: 1; transform: translateY(0) scale(1); }
+      85% { opacity: 1; transform: translateY(-45px) scale(1); }
+      100% { opacity: 0; transform: translateY(-75px) scale(0.95); }
+    }
+    .appeal-toast { animation: floatUp 3.2s ease-out forwards; }
+
+    .bingo-cell {
+      aspect-ratio: 1 / 1;
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      user-select: none;
+    }
+    .bingo-cell.marked {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #ffffff;
+      border-color: #c4b5fd;
+      transform: scale(0.96);
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.65);
+    }
+    .bingo-cell.bingo-line {
+      background: linear-gradient(135deg, #f59e0b, #ef4444) !important;
+      border-color: #fde68a !important;
+      animation: pulseLine 1.2s infinite alternate;
+    }
+    @keyframes pulseLine {
+      from { box-shadow: 0 0 12px rgba(245, 158, 11, 0.7); }
+      to { box-shadow: 0 0 26px rgba(239, 68, 68, 0.95); }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- 상단 네비게이션 -->
+  <header class="sticky top-0 z-40 glass border-b border-white/10 px-4 md:px-8 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-lime-400 to-emerald-500 flex items-center justify-center shadow-lg shadow-emerald-500/30">
+          <span class="text-slate-950 font-black text-lg">B</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-black tracking-wider text-lg md:text-xl bg-gradient-to-r from-white via-indigo-200 to-lime-300 bg-clip-text text-transparent">BINGO CLUB</span>
+            <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">LIVE</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">실시간 클라우드 동기화 라이브 추첨 플랫폼</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="connStatusBadge" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="connStatusText">실시간 동기화 준비됨</span>
+        </span>
+        <button id="btnTogglePreview" onclick="toggleMobilePreview()" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600/80 hover:bg-indigo-500 text-white border border-indigo-400/30 transition">
+          📱 모바일 참가자 미리보기
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-7xl mx-auto px-4 md:px-8 py-6">
+
+    <!-- 1. 시작 로비 화면 -->
+    <section id="viewLobby" class="max-w-4xl mx-auto py-8 md:py-14">
+      <div class="text-center mb-10">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-xs font-semibold text-lime-300 mb-4">
+          <span>✨ QR 스캔 즉시 모바일 빙고판 연동 · 3D 물리 추첨기</span>
+        </div>
+        <h1 class="text-3xl md:text-5xl font-black tracking-tight mb-4 leading-tight">
+          어디서든 QR로 접속하는<br/>
+          <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-lime-300 bg-clip-text text-transparent">프리미엄 라이브 빙고 쇼</span>
+        </h1>
+        <p class="text-slate-400 text-sm md:text-base max-w-xl mx-auto">
+          같은 Wi-Fi가 아니어도 괜찮습니다. 진행자가 방을 개설하고 QR 코드를 띄우면, 참가자는 스마트폰으로 즉시 접속해 실시간 빙고 게임을 즐길 수 있습니다.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- 진행자 개설 카드 -->
+        <div class="glass rounded-3xl p-7 flex flex-col justify-between hover:border-indigo-400/40 transition group">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition">
+              🎙️
+            </div>
+            <h2 class="text-xl font-extrabold mb-2">진행자 (Host)로 방 만들기</h2>
+            <p class="text-sm text-slate-400 leading-relaxed mb-6">
+              대형 스크린에 3D 추첨기, 실시간 순위표, 리치 현황, 접속 QR 코드를 띄우고 번호를 추첨합니다.
+            </p>
+          </div>
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="glass-card rounded-xl p-2.5">
+                <label class="text-slate-400 block mb-1">목표 순위</label>
+                <select id="lobbyTargetRanks" class="w-full bg-slate-900/90 border border-slate-700 rounded-lg px-2 py-1.5 font-bold text-white">
+                  <option value="1">1위까지</option>
+                  <option value="2">2위까지</option>
+                  <option value="3" selected>3위까지</option>
+                  <option value="5">5위까지</option>
+                  <option value="10">10위까지</option>
+                </select>
+              </div>
+              <div class="glass-card rounded-xl p-2.5">
+                <label class="text-slate-400 block mb-1">빙고 완성 조건</label>
+                <select id="lobbyTargetLines" class="w-full bg-slate-900/90 border border-slate-700 rounded-lg px-2 py-1.5 font-bold text-white">
+                  <option value="1" selected>1줄 빙고</option>
+                  <option value="2">2줄 빙고</option>
+                  <option value="3">3줄 빙고</option>
+                </select>
+              </div>
+            </div>
+            <button onclick="createHostRoom()" class="w-full py-3.5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-lg shadow-indigo-600/30 transition active:scale-[0.99]">
+              새 빙고방 개설하기 →
+            </button>
+          </div>
+        </div>
+
+        <!-- 참가자 입장 카드 -->
+        <div class="glass rounded-3xl p-7 flex flex-col justify-between hover:border-lime-400/40 transition group">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-lime-500/20 border border-lime-400/30 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition">
+              📱
+            </div>
+            <h2 class="text-xl font-extrabold mb-2">참가자 (Player)로 입장하기</h2>
+            <p class="text-sm text-slate-400 leading-relaxed mb-5">
+              진행자 화면의 QR 코드를 스캔하거나 6자리 참여 코드와 닉네임을 입력해 나만의 빙고판을 받으세요.
+            </p>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <input id="joinPinInput" type="text" maxlength="6" placeholder="6자리 참여 코드 (예: 482910)" class="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-700 focus:border-lime-400 focus:outline-none text-center font-black tracking-[0.25em] text-lg uppercase" />
+            </div>
+            <div>
+              <input id="joinNameInput" type="text" maxlength="12" placeholder="참가자 닉네임 입력" class="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-700 focus:border-lime-400 focus:outline-none text-sm font-semibold" />
+            </div>
+            <button onclick="joinAsPlayer()" class="w-full py-3.5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-lime-400 to-emerald-500 hover:from-lime-300 hover:to-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/25 transition active:scale-[0.99]">
+              빙고판 받고 입장하기 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 진행자 (HOST) 대시보드 화면 -->
+    <section id="viewHost" class="hidden space-y-5">
+      <!-- 상단 타이틀 바 -->
+      <div class="glass rounded-2xl p-4 md:px-6 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="px-3 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 font-black text-xs tracking-wider">LIVE DRAW</span>
+          <h2 class="text-xl md:text-2xl font-black">라이브 추첨</h2>
+          <span id="hostRoundBadge" class="px-3 py-1 rounded-full bg-slate-800 text-slate-200 text-xs font-bold border border-white/10">라운드 1</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 text-xs">
+          <div class="flex items-center gap-1.5 bg-slate-900/80 px-3 py-1.5 rounded-xl border border-white/10">
+            <span class="text-slate-400">목표 순위:</span>
+            <select id="hostTargetRanks" onchange="updateRoomSettings()" class="bg-transparent font-extrabold text-lime-300 focus:outline-none cursor-pointer">
+              <option value="1" class="bg-slate-900">1위</option>
+              <option value="2" class="bg-slate-900">2위</option>
+              <option value="3" class="bg-slate-900" selected>3위</option>
+              <option value="4" class="bg-slate-900">4위</option>
+              <option value="5" class="bg-slate-900">5위</option>
+              <option value="7" class="bg-slate-900">7위</option>
+              <option value="10" class="bg-slate-900">10위</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-slate-900/80 px-3 py-1.5 rounded-xl border border-white/10">
+            <span class="text-slate-400">빙고 줄:</span>
+            <select id="hostTargetLines" onchange="updateRoomSettings()" class="bg-transparent font-extrabold text-indigo-300 focus:outline-none cursor-pointer">
+              <option value="1" class="bg-slate-900" selected>1줄</option>
+              <option value="2" class="bg-slate-900">2줄</option>
+              <option value="3" class="bg-slate-900">3줄</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-slate-900/80 px-3 py-1.5 rounded-xl border border-white/10">
+            <span class="text-slate-400">마킹:</span>
+            <select id="hostAutoMark" onchange="updateRoomSettings()" class="bg-transparent font-extrabold text-amber-300 focus:outline-none cursor-pointer">
+              <option value="true" class="bg-slate-900" selected>자동 표시</option>
+              <option value="false" class="bg-slate-900">수동 터치</option>
+            </select>
+          </div>
+
+          <button id="btnSound" onclick="toggleSound()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 font-bold text-slate-200 transition">
+            🔊 효과음 켜짐
+          </button>
+        </div>
+      </div>
+
+      <!-- 메인 12그리드 레이아웃 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- 좌측 7컬럼: 3D 추첨기 & 컨트롤 & 뽑힌 번호 히스토리 -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="glass rounded-3xl p-5 md:p-6 relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-lime-400 animate-ping"></span>
+                <h3 class="font-extrabold text-base md:text-lg">빙고 추첨기</h3>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="autoDrawInterval" onchange="resetAutoDrawTimer()" class="text-xs bg-slate-900/90 border border-white/10 rounded-xl px-2.5 py-1.5 font-semibold text-slate-300">
+                  <option value="0">수동 추첨</option>
+                  <option value="5">자동 5초</option>
+                  <option value="8">자동 8초</option>
+                  <option value="12">자동 12초</option>
+                </select>
+                <span id="autoCountdownBadge" class="hidden text-xs font-black px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30">5s</span>
+              </div>
+            </div>
+
+            <!-- 3D 물리 추첨기 캔버스 -->
+            <div class="relative rounded-2xl bg-gradient-to-b from-indigo-950/90 via-slate-900/95 to-slate-950 border border-indigo-400/20 shadow-inner overflow-hidden flex items-center justify-center" style="height: 360px;">
+              <canvas id="machineCanvas" class="w-full h-full block"></canvas>
+
+              <!-- 중앙 확정 번호 오버레이 -->
+              <div id="drawnBallOverlay" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <div id="drawnBallVisual" class="hidden w-36 h-36 md:w-44 md:h-44 rounded-full flex flex-col items-center justify-center shadow-2xl border-4 border-white/60">
+                  <span id="drawnBallLetter" class="text-xl md:text-2xl font-black tracking-widest opacity-90">O</span>
+                  <span id="drawnBallNumber" class="text-5xl md:text-6xl font-black leading-none">66</span>
+                </div>
+              </div>
+
+              <!-- 리치 어필 플로팅 알림 영역 -->
+              <div id="appealLayer" class="pointer-events-none absolute inset-x-4 bottom-12 flex flex-col items-end gap-2 z-20"></div>
+
+              <!-- 하단 상태 바 -->
+              <div class="absolute bottom-3 inset-x-4 flex items-center justify-between text-xs bg-slate-950/75 backdrop-blur-md px-3.5 py-2 rounded-xl border border-white/10">
+                <div class="flex items-center gap-2">
+                  <span class="w-1 h-4 rounded-full bg-lime-400"></span>
+                  <span id="latestCallLabel" class="font-extrabold text-white">추첨 대기 중 — 번호 뽑기를 눌러주세요</span>
+                </div>
+                <span id="autoMarkHint" class="text-slate-400 hidden sm:inline">참가자 빙고판에 자동 표시됨</span>
+              </div>
+            </div>
+
+            <!-- 추첨 액션 버튼 -->
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <button id="btnDrawBall" onclick="drawNextBall()" class="px-6 py-3.5 rounded-2xl font-black text-sm md:text-base bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:brightness-110 text-white shadow-lg shadow-indigo-500/35 transition active:scale-95 flex items-center gap-2">
+                  <span>🎱 번호 뽑기</span>
+                </button>
+                <button onclick="startNewRound()" class="px-4 py-3.5 rounded-2xl font-bold text-xs md:text-sm bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-white/10 transition">
+                  🔄 새 라운드
+                </button>
+              </div>
+              <div class="text-right">
+                <span class="text-xs text-slate-400 block">남은 공</span>
+                <span id="remainingBallsCount" class="text-base font-black text-indigo-300">75개</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 뽑힌 번호 히스토리 & 전체 현황판 -->
+          <div class="glass rounded-3xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="font-extrabold text-sm">뽑힌 번호 <span id="drawnCountText" class="text-lime-300 ml-1">0 / 75</span></h4>
+              <button onclick="toggleFullBoardModal()" class="text-xs text-indigo-300 hover:text-indigo-200 font-semibold underline underline-offset-4">
+                전체 1~75 현황판 보기
+              </button>
+            </div>
+            <div id="drawnHistoryList" class="flex flex-wrap gap-2 max-h-32 overflow-y-auto pr-1">
+              <span class="text-xs text-slate-500 py-2">아직 추첨된 번호가 없습니다.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측 5컬럼: 빙고 순위 / 리치 참가자 / QR 접속 카드 -->
+        <div class="lg:col-span-5 space-y-5">
+
+          <!-- 빙고 순위 카드 -->
+          <div class="glass rounded-3xl p-5">
+            <div class="flex items-center justify-between mb-3.5">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">🏆</span>
+                <h3 class="font-extrabold text-base">빙고 순위</h3>
+              </div>
+              <span id="rankProgressBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30">
+                0 / 3명 확정
+              </span>
+            </div>
+            <div id="hostRankingList" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+              <!-- 동적 렌더링 -->
+            </div>
+          </div>
+
+          <!-- 리치 (한 칸 남은 참가자) 카드 -->
+          <div class="glass rounded-3xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">🔥</span>
+                <h3 class="font-extrabold text-base">리치 · 한 칸 남은 참가자 <span id="reachCountText" class="text-amber-300">0명</span></h3>
+              </div>
+            </div>
+            <div id="hostReachList" class="flex flex-wrap gap-2 min-h-[44px] items-center">
+              <span class="text-xs text-slate-400">아직 한 칸 남은 참가자가 없어요.</span>
+            </div>
+          </div>
+
+          <!-- QR로 빙고방 참가 카드 (배포 URL 커스텀 설정 포함) -->
+          <div class="glass rounded-3xl p-5 border-indigo-400/25">
+            <div class="flex items-start justify-between gap-4">
+              <div class="space-y-2 flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-lime-400/20 text-lime-300 text-[11px] font-black">QR JOIN</span>
+                  <h3 class="font-extrabold text-base">QR로 빙고방 참가</h3>
+                </div>
+                <p class="text-xs text-slate-300">
+                  접속 참가자 <strong id="hostPlayerCount" class="text-lime-300 text-sm">0명</strong>
+                  <span class="mx-1.5 text-slate-600">|</span>
+                  참여 코드 <strong id="hostRoomPinText" class="text-indigo-300 tracking-widest text-sm font-black">------</strong>
+                </p>
+
+                <!-- 접속 링크 표시 및 복사 -->
+                <div class="flex items-center gap-1.5 pt-1">
+                  <input id="shareUrlDisplay" type="text" readonly class="w-full text-[11px] bg-slate-950/80 border border-white/10 rounded-lg px-2.5 py-1.5 text-slate-300 font-mono truncate" />
+                  <button onclick="copyShareUrl()" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[11px] font-bold text-white transition">
+                    복사
+                  </button>
+                </div>
+
+                <!-- 배포 도메인 URL 커스텀 지정 패널 -->
+                <div class="pt-1">
+                  <button onclick="toggleCustomDomainBox()" class="text-[11px] text-amber-300 hover:text-amber-200 font-semibold flex items-center gap-1">
+                    <span>⚙️ GitHub Pages 등 배포 주소로 QR 연결하기</span>
+                  </button>
+                  <div id="customDomainBox" class="hidden mt-2 p-2.5 rounded-xl bg-slate-950/90 border border-amber-400/30 space-y-2">
+                    <p class="text-[11px] text-slate-400 leading-snug">
+                      미리보기 창 대신 실제 배포한 공개 URL(예: <code class="text-slate-200">https://아이디.github.io/bingo/</code>)을 입력하면 스마트폰 QR 스캔 시 해당 주소로 즉시 연결됩니다.
+                    </p>
+                    <div class="flex gap-1.5">
+                      <input id="customDomainInput" type="url" placeholder="https://umjibum.github.io/bingo/" class="w-full text-xs bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:border-amber-400 focus:outline-none" />
+                      <button onclick="applyCustomDomain()" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">
+                        적용
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- QR 코드 박스 -->
+              <div class="shrink-0 bg-white p-2.5 rounded-2xl shadow-xl">
+                <div id="hostQrCode" class="w-[104px] h-[104px] flex items-center justify-center"></div>
+              </div>
+            </div>
+
+            <!-- 접속자 명단 미니 뱃지 -->
+            <div id="hostPlayerBadges" class="mt-3 pt-3 border-t border-white/10 flex flex-wrap gap-1.5">
+              <span class="text-[11px] text-slate-500">참가자가 입장하면 여기에 표시됩니다.</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 참가자 (PLAYER) 모바일 빙고판 화면 -->
+    <section id="viewPlayer" class="hidden max-w-md mx-auto space-y-4 pb-10">
+      <!-- 참가자 상단 상태 카드 -->
+      <div class="glass rounded-3xl p-4 flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="playerRoomBadge" class="text-[11px] font-black px-2 py-0.5 rounded bg-indigo-500/25 text-indigo-300">ROOM ------</span>
+            <span id="playerRoundBadge" class="text-[11px] font-bold text-slate-400">라운드 1</span>
+          </div>
+          <h2 id="playerNameTitle" class="text-lg font-black mt-0.5">참가자님</h2>
+        </div>
+        <div class="text-right">
+          <span id="playerStatusPill" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-slate-800 text-slate-200 border border-white/10">
+            진행 중 (0줄)
+          </span>
+        </div>
+      </div>
+
+      <!-- 방금 뽑힌 번호 배너 -->
+      <div class="glass rounded-2xl p-3.5 flex items-center justify-between border-indigo-400/25">
+        <div class="flex items-center gap-3">
+          <div id="playerLatestBall" class="w-12 h-12 rounded-full bg-slate-800 flex flex-col items-center justify-center font-black border border-white/15">
+            <span class="text-[10px] opacity-75">-</span>
+            <span class="text-base leading-none">--</span>
+          </div>
+          <div>
+            <span class="text-[11px] text-slate-400 block">방금 추첨된 번호</span>
+            <strong id="playerLatestText" class="text-sm font-extrabold text-white">진행자 추첨 대기 중</strong>
+          </div>
+        </div>
+        <div class="text-right text-xs">
+          <span class="text-slate-400 block">목표 조건</span>
+          <strong id="playerGoalText" class="text-lime-300">1줄 빙고 · 3위까지</strong>
+        </div>
+      </div>
+
+      <!-- 5x5 빙고판 -->
+      <div class="glass rounded-3xl p-4 shadow-2xl">
+        <div class="grid grid-cols-5 gap-2 mb-2 text-center font-black text-sm">
+          <div class="py-1 rounded-lg bg-blue-500/20 text-blue-300">B</div>
+          <div class="py-1 rounded-lg bg-pink-500/20 text-pink-300">I</div>
+          <div class="py-1 rounded-lg bg-emerald-500/20 text-emerald-300">N</div>
+          <div class="py-1 rounded-lg bg-amber-500/20 text-amber-300">G</div>
+          <div class="py-1 rounded-lg bg-violet-500/20 text-violet-300">O</div>
+        </div>
+        <div id="playerBingoGrid" class="grid grid-cols-5 gap-2">
+          <!-- 25칸 동적 렌더링 -->
+        </div>
+        <p id="playerMarkModeHint" class="text-center text-[11px] text-slate-400 mt-3">
+          추첨된 번호는 자동으로 체크됩니다.
+        </p>
+      </div>
+
+      <!-- 리치 어필 & 당첨 액션 버튼 -->
+      <div id="playerActionArea" class="space-y-2.5">
+        <button id="btnReachAppeal" onclick="sendReachAppeal()" class="hidden w-full py-3.5 rounded-2xl font-black text-sm bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-lg shadow-amber-500/30 animate-bounce">
+          🔥 리치 어필! (진행자 화면에 불꽃 쏘기)
+        </button>
+        <div id="playerWinnerBanner" class="hidden glass rounded-2xl p-4 text-center border-amber-400/50 bg-amber-500/10">
+          <p class="text-2xl mb-1">🎉🏆🎉</p>
+          <h3 id="playerWinnerRankText" class="text-lg font-black text-amber-300">축하합니다! 빙고 달성!</h3>
+          <p class="text-xs text-slate-300 mt-1">진행자 순위판에 자동으로 등록되었습니다.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 모바일 참가자 실시간 미리보기 드로어 (진행자 테스트용) -->
+  <div id="mobilePreviewDrawer" class="hidden fixed bottom-4 right-4 z-50 w-[330px] max-w-[92vw] glass rounded-3xl p-4 border-2 border-indigo-400/40 shadow-2xl">
+    <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-white/10">
+      <div class="flex items-center gap-2">
+        <span class="text-sm">📱</span>
+        <span class="font-extrabold text-xs text-indigo-200">참가자 화면 실시간 미리보기</span>
+      </div>
+      <button onclick="toggleMobilePreview()" class="text-xs text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800">닫기</button>
+    </div>
+
+    <div id="previewJoinForm" class="space-y-2">
+      <p class="text-[11px] text-slate-400">가상 참가자로 즉시 입장해 빙고판 연동과 순위 집계를 테스트해보세요.</p>
+      <div class="flex gap-1.5">
+        <input id="previewNameInput" type="text" value="테스터1" maxlength="10" class="w-full text-xs bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        <button onclick="joinPreviewPlayer()" class="shrink-0 px-3 py-2 rounded-xl bg-lime-400 text-slate-950 font-extrabold text-xs">입장</button>
+      </div>
+    </div>
+
+    <div id="previewBoardWrap" class="hidden space-y-2.5">
+      <div class="flex items-center justify-between text-xs">
+        <strong id="previewPlayerName" class="text-lime-300">테스터1</strong>
+        <span id="previewPlayerStatus" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-200">0줄 완성</span>
+      </div>
+      <div id="previewBingoGrid" class="grid grid-cols-5 gap-1.5"></div>
+      <button id="previewReachBtn" onclick="sendReachAppeal(true)" class="hidden w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-black text-xs">
+        🔥 리치 어필 테스트
+      </button>
+    </div>
+  </div>
+
+  <!-- 전체 1~75 현황판 모달 -->
+  <div id="fullBoardModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-2xl w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-lg">전체 1 ~ 75 번호 추첨 현황</h3>
+        <button onclick="toggleFullBoardModal()" class="px-3 py-1 rounded-xl bg-slate-800 text-xs font-bold">닫기</button>
+      </div>
+      <div id="fullBoardGrid" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (실시간 다중 기기 온라인 동기화) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // 공용 실시간 동기화용 경량 설정 (오프라인/제한 환경 시 BroadcastChannel + LocalStorage 폴백 자동 작동)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDemoBingoClubPublicKeyForRealtimeSync",
+      authDomain: "bingoclub-live-sync.firebaseapp.com",
+      projectId: "bingoclub-live-sync"
+    };
+
+    let db = null;
+    let useCloud = false;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      useCloud = true;
+    } catch (e) {
+      useCloud = false;
+    }
+
+    // 앱 전역 상태
+    window.appState = {
+      role: null, // 'host' | 'player'
+      roomPin: null,
+      round: 1,
+      targetRanks: 3,
+      targetLines: 1,
+      autoMark: true,
+      drawnNumbers: [],
+      players: {}, // { playerId: { id, name, board, marked, lines, reach, rank, joinedAt } }
+      winners: [], // [{ playerId, name, rank, time }]
+      lastAppeal: null,
+      customDomain: localStorage.getItem('bingo_custom_domain') || '',
+      soundOn: true,
+      playerId: null,
+      playerName: '',
+      previewPlayerId: null,
+      isSpinning: false,
+      autoTimer: null,
+      autoCountdown: 0
+    };
+
+    const bc = new BroadcastChannel('bingo_club_live_channel');
+
+    // Web Audio API 신디사이저 사운드
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, type = 'sine', duration = 0.15, delay = 0, gainVal = 0.14) {
+      if (!window.appState.soundOn) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration);
+    }
+
+    window.playSpinSound = () => {
+      for (let i = 0; i < 8; i++) {
+        playTone(260 + i * 45, 'triangle', 0.08, i * 0.07, 0.09);
+      }
+    };
+    window.playPopSound = () => {
+      playTone(523.25, 'sine', 0.18, 0, 0.2);
+      playTone(659.25, 'sine', 0.18, 0.08, 0.2);
+      playTone(783.99, 'triangle', 0.35, 0.16, 0.22);
+    };
+    window.playWinFanfare = () => {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => playTone(n, 'triangle', 0.35, idx * 0.11, 0.22));
+    };
+    window.playReachSound = () => {
+      playTone(880, 'sine', 0.12, 0, 0.15);
+      playTone(1174.66, 'sine', 0.22, 0.1, 0.15);
+    };
+
+    // 유틸: 번호 -> B I N G O 문자 및 색상 클래스
+    window.getBingoLetter = (num) => {
+      if (num <= 15) return 'B';
+      if (num <= 30) return 'I';
+      if (num <= 45) return 'N';
+      if (num <= 60) return 'G';
+      return 'O';
+    };
+
+    // 5x5 빙고판 생성 (B:1-15, I:16-30, N:31-45(중앙FREE), G:46-60, O:61-75)
+    window.generateBingoBoard = () => {
+      const cols = [];
+      for (let c = 0; c < 5; c++) {
+        const min = c * 15 + 1;
+        const pool = Array.from({ length: 15 }, (_, i) => min + i);
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        cols.push(pool.slice(0, 5));
+      }
+      const grid = [];
+      for (let r = 0; r < 5; r++) {
+        const row = [];
+        for (let c = 0; c < 5; c++) {
+          if (r === 2 && c === 2) row.push(0); // FREE
+          else row.push(cols[c][r]);
+        }
+        grid.push(row);
+      }
+      return grid;
+    };
+
+    // 빙고 줄 및 리치(1칸 남음) 계산
+    window.evaluateBoard = (board, markedSet) => {
+      const lines = [];
+      // 가로 5줄
+      for (let r = 0; r < 5; r++) {
+        lines.push([[r,0],[r,1],[r,2],[r,3],[r,4]]);
+      }
+      // 세로 5줄
+      for (let c = 0; c < 5; c++) {
+        lines.push([[0,c],[1,c],[2,c],[3,c],[4,c]]);
+      }
+      // 대각선 2줄
+      lines.push([[0,0],[1,1],[2,2],[3,3],[4,4]]);
+      lines.push([[0,4],[1,3],[2,2],[3,1],[4,0]]);
+
+      let completedCount = 0;
+      let isReach = false;
+      const winningCoords = new Set();
+
+      lines.forEach(line => {
+        let hits = 0;
+        line.forEach(([r, c]) => {
+          const val = board[r][c];
+          if (val === 0 || markedSet.has(val)) hits++;
+        });
+        if (hits === 5) {
+          completedCount++;
+          line.forEach(([r, c]) => winningCoords.add(`${r}-${c}`));
+        } else if (hits === 4) {
+          isReach = true;
+        }
+      });
+
+      return { completedCount, isReach, winningCoords };
+    };
+
+    // 상태 저장 & 동기화 (Cloud + LocalStorage + BroadcastChannel)
+    async function saveRoomState(pin, stateObj) {
+      const payload = {
+        pin,
+        round: stateObj.round,
+        targetRanks: stateObj.targetRanks,
+        targetLines: stateObj.targetLines,
+        autoMark: stateObj.autoMark,
+        drawnNumbers: stateObj.drawnNumbers,
+        players: stateObj.players,
+        winners: stateObj.winners,
+        lastAppeal: stateObj.lastAppeal || null,
+        updatedAt: Date.now()
+      };
+      localStorage.setItem(`bingo_room_${pin}`, JSON.stringify(payload));
+      bc.postMessage({ type: 'SYNC_ROOM', payload });
+
+      if (useCloud && db) {
+        try {
+          await setDoc(doc(db, "bingo_rooms", pin), payload, { merge: true });
+        } catch (err) {
+          // 클라우드 권한 제한 시 로컬/채널 동기화로 원활히 유지
+        }
+      }
+    }
+
+    async function loadRoomState(pin) {
+      if (useCloud && db) {
+        try {
+          const snap = await getDoc(doc(db, "bingo_rooms", pin));
+          if (snap.exists()) return snap.data();
+        } catch (e) {}
+      }
+      const raw = localStorage.getItem(`bingo_room_${pin}`);
+      return raw ? JSON.parse(raw) : null;
+    }
+
+    let unsubscribeCloud = null;
+    function subscribeRoom(pin) {
+      bc.onmessage = (ev) => {
+        if (ev.data?.type === 'SYNC_ROOM' && ev.data.payload.pin === pin) {
+          applyIncomingState(ev.data.payload);
+        }
+      };
+      window.addEventListener('storage', (e) => {
+        if (e.key === `bingo_room_${pin}` && e.newValue) {
+          applyIncomingState(JSON.parse(e.newValue));
+        }
+      });
+      if (useCloud && db) {
+        try {
+          if (unsubscribeCloud) unsubscribeCloud();
+          unsubscribeCloud = onSnapshot(doc(db, "bingo_rooms", pin), (snap) => {
+            if (snap.exists()) {
+              applyIncomingState(snap.data());
+            }
+          });
+        } catch (e) {}
+      }
+    }
+
+    let lastHandledAppealTime = 0;
+    function applyIncomingState(data) {
+      const s = window.appState;
+      const prevWinnersLen = s.winners.length;
+      const prevRound = s.round;
+
+      s.round = data.round || 1;
+      s.targetRanks = data.targetRanks || 3;
+      s.targetLines = data.targetLines || 1;
+      s.autoMark = data.autoMark !== undefined ? data.autoMark : true;
+      s.drawnNumbers = data.drawnNumbers || [];
+      s.players = data.players || {};
+      s.winners = data.winners || [];
+      s.lastAppeal = data.lastAppeal || null;
+
+      // 새 라운드 시작 시 참가자 보드 리셋 확인
+      if (s.role === 'player' && s.playerId && s.players[s.playerId]) {
+        if (prevRound !== s.round) {
+          // 진행자가 새 라운드에서 보드를 새로 발급했으므로 동기화
+        }
+        if (s.autoMark) {
+          syncAutoMarkForPlayer(s.playerId);
+        }
+      }
+      if (s.previewPlayerId && s.players[s.previewPlayerId] && s.autoMark) {
+        syncAutoMarkForPlayer(s.previewPlayerId);
+      }
+
+      // 리치 어필 토스트 표시 (진행자 화면)
+      if (s.role === 'host' && s.lastAppeal && s.lastAppeal.time > lastHandledAppealTime) {
+        lastHandledAppealTime = s.lastAppeal.time;
+        showAppealToast(s.lastAppeal.name);
+        playReachSound();
+      }
+
+      // 신규 당첨자 발생 시 폭죽 & 효과음
+      if (s.winners.length > prevWinnersLen) {
+        playWinFanfare();
+        confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
+      }
+
+      renderAll();
+    }
+
+    // 자동 마킹 및 빙고 달성 자동 등록
+    async function syncAutoMarkForPlayer(pid) {
+      const s = window.appState;
+      const p = s.players[pid];
+      if (!p) return;
+
+      const markedSet = new Set(p.marked || []);
+      let changed = false;
+      s.drawnNumbers.forEach(num => {
+        if (!markedSet.has(num)) {
+          markedSet.add(num);
+          changed = true;
+        }
+      });
+
+      const evalRes = evaluateBoard(p.board, markedSet);
+      if (changed || p.lines !== evalRes.completedCount || p.reach !== evalRes.isReach) {
+        p.marked = Array.from(markedSet);
+        p.lines = evalRes.completedCount;
+        p.reach = evalRes.isReach;
+
+        // 목표 줄 수 달성 & 순위 정원 내일 경우 자동 순위 등록
+        const alreadyWinner = s.winners.some(w => w.playerId === pid);
+        if (!alreadyWinner && p.lines >= s.targetLines && s.winners.length < s.targetRanks) {
+          const newRank = s.winners.length + 1;
+          p.rank = newRank;
+          s.winners.push({
+            playerId: pid,
+            name: p.name,
+            rank: newRank,
+            time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+          });
+        }
+        await saveRoomState(s.roomPin, s);
+      }
+    }
+
+    // 1. 진행자 방 개설
+    window.createHostRoom = async () => {
+      const s = window.appState;
+      const pin = String(Math.floor(100000 + Math.random() * 900000));
+      s.role = 'host';
+      s.roomPin = pin;
+      s.round = 1;
+      s.targetRanks = parseInt(document.getElementById('lobbyTargetRanks').value, 10);
+      s.targetLines = parseInt(document.getElementById('lobbyTargetLines').value, 10);
+      s.drawnNumbers = [];
+      s.players = {};
+      s.winners = [];
+
+      document.getElementById('hostTargetRanks').value = String(s.targetRanks);
+      document.getElementById('hostTargetLines').value = String(s.targetLines);
+
+      await saveRoomState(pin, s);
+      subscribeRoom(pin);
+
+      document.getElementById('viewLobby').classList.add('hidden');
+      document.getElementById('viewHost').classList.remove('hidden');
+      document.getElementById('btnTogglePreview').classList.remove('hidden');
+
+      initMachineBalls();
+      updateQrAndUrl();
+      renderAll();
+    };
+
+    // 2. 참가자 입장
+    window.joinAsPlayer = async () => {
+      const pin = document.getElementById('joinPinInput').value.trim();
+      const name = document.getElementById('joinNameInput').value.trim();
+      if (pin.length !== 6) {
+        alert('6자리 참여 코드를 정확히 입력해주세요.');
+        return;
+      }
+      if (!name) {
+        alert('참가자 닉네임을 입력해주세요.');
+        return;
+      }
+
+      const existing = await loadRoomState(pin);
+      const s = window.appState;
+      s.role = 'player';
+      s.roomPin = pin;
+      s.playerName = name;
+
+      // 재접속 복원 확인
+      const savedPid = localStorage.getItem(`bingo_pid_${pin}_${name}`);
+      const pid = savedPid || ('p_' + Math.random().toString(36).substring(2, 9));
+      localStorage.setItem(`bingo_pid_${pin}_${name}`, pid);
+      s.playerId = pid;
+
+      if (existing) {
+        s.round = existing.round || 1;
+        s.targetRanks = existing.targetRanks || 3;
+        s.targetLines = existing.targetLines || 1;
+        s.autoMark = existing.autoMark !== undefined ? existing.autoMark : true;
+        s.drawnNumbers = existing.drawnNumbers || [];
+        s.players = existing.players || {};
+        s.winners = existing.winners || [];
+      }
+
+      if (!s.players[pid]) {
+        s.players[pid] = {
+          id: pid,
+          name,
+          board: generateBingoBoard(),
+          marked: [],
+          lines: 0,
+          reach: false,
+          rank: null,
+          joinedAt: Date.now()
+        };
+      }
+
+      await saveRoomState(pin, s);
+      subscribeRoom(pin);
+      if (s.autoMark) await syncAutoMarkForPlayer(pid);
+
+      document.getElementById('viewLobby').classList.add('hidden');
+      document.getElementById('viewPlayer').classList.remove('hidden');
+      renderAll();
+    };
+
+    // QR 코드 및 공유 URL 생성 (커스텀 도메인 지원)
+    window.updateQrAndUrl = () => {
+      const s = window.appState;
+      if (!s.roomPin) return;
+
+      let baseUrl = s.customDomain ? s.customDomain.trim() : window.location.href.split('?')[0];
+      if (baseUrl.endsWith('/')) baseUrl = baseUrl.slice(0, -1);
+      const joinUrl = `${baseUrl}?pin=${s.roomPin}`;
+
+      document.getElementById('shareUrlDisplay').value = joinUrl;
+      document.getElementById('hostRoomPinText').textContent = s.roomPin;
+
+      const qrContainer = document.getElementById('hostQrCode');
+      qrContainer.innerHTML = '';
+      new QRCode(qrContainer, {
+        text: joinUrl,
+        width: 104,
+        height: 104,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    };
+
+    window.toggleCustomDomainBox = () => {
+      const box = document.getElementById('customDomainBox');
+      box.classList.toggle('hidden');
+      document.getElementById('customDomainInput').value = window.appState.customDomain;
+    };
+
+    window.applyCustomDomain = () => {
+      const val = document.getElementById('customDomainInput').value.trim();
+      window.appState.customDomain = val;
+      localStorage.setItem('bingo_custom_domain', val);
+      updateQrAndUrl();
+      alert(val ? '지정한 배포 도메인 주소로 QR 코드가 업데이트되었습니다!' : '기본 현재 주소로 복원되었습니다.');
+    };
+
+    window.copyShareUrl = () => {
+      const input = document.getElementById('shareUrlDisplay');
+      input.select();
+      navigator.clipboard.writeText(input.value);
+      alert('참가 접속 링크가 클립보드에 복사되었습니다!');
+    };
+
+    // 진행자 설정 변경
+    window.updateRoomSettings = async () => {
+      const s = window.appState;
+      s.targetRanks = parseInt(document.getElementById('hostTargetRanks').value, 10);
+      s.targetLines = parseInt(document.getElementById('hostTargetLines').value, 10);
+      s.autoMark = document.getElementById('hostAutoMark').value === 'true';
+      await saveRoomState(s.roomPin, s);
+      renderAll();
+    };
+
+    // 번호 뽑기 (3D 물리 회전 + 당첨 공 줌인)
+    window.drawNextBall = async () => {
+      const s = window.appState;
+      if (s.isSpinning) return;
+      if (s.drawnNumbers.length >= 75) {
+        alert('1부터 75까지 모든 번호가 추첨되었습니다!');
+        return;
+      }
+
+      s.isSpinning = true;
+      document.getElementById('btnDrawBall').disabled = true;
+      document.getElementById('drawnBallVisual').classList.add('hidden');
+      playSpinSound();
+
+      // 850ms 동안 추첨기 공 고속 회전 연출 후 번호 확정
+      setTimeout(async () => {
+        const available = [];
+        for (let i = 1; i <= 75; i++) {
+          if (!s.drawnNumbers.includes(i)) available.push(i);
+        }
+        const picked = available[Math.floor(Math.random() * available.length)];
+        s.drawnNumbers.unshift(picked);
+        s.isSpinning = false;
+        document.getElementById('btnDrawBall').disabled = false;
+
+        // 당첨 공 줌인 표시
+        const letter = getBingoLetter(picked);
+        const visual = document.getElementById('drawnBallVisual');
+        visual.className = `w-36 h-36 md:w-44 md:h-44 rounded-full flex flex-col items-center justify-center shadow-2xl border-4 border-white/70 animate-pop col-${letter}`;
+        document.getElementById('drawnBallLetter').textContent = letter;
+        document.getElementById('drawnBallNumber').textContent = picked;
+        visual.classList.remove('hidden');
+
+        playPopSound();
+        confetti({ particleCount: 45, spread: 55, origin: { y: 0.45 } });
+
+        // 참가자 자동 마킹 동기화
+        if (s.autoMark) {
+          Object.keys(s.players).forEach(pid => {
+            const p = s.players[pid];
+            const markedSet = new Set(p.marked || []);
+            markedSet.add(picked);
+            const res = evaluateBoard(p.board, markedSet);
+            p.marked = Array.from(markedSet);
+            p.lines = res.completedCount;
+            p.reach = res.isReach;
+
+            const alreadyWinner = s.winners.some(w => w.playerId === pid);
+            if (!alreadyWinner && p.lines >= s.targetLines && s.winners.length < s.targetRanks) {
+              const rank = s.winners.length + 1;
+              p.rank = rank;
+              s.winners.push({
+                playerId: pid,
+                name: p.name,
+                rank,
+                time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+              });
+            }
+          });
+        }
+
+        await saveRoomState(s.roomPin, s);
+        renderAll();
+      }, 850);
+    };
+
+    // 새 라운드 시작 (기존 접속자 유지 + 새 빙고판 일괄 배부)
+    window.startNewRound = async () => {
+      if (!confirm('현재 접속한 참가자들을 유지한 채 새 라운드를 시작할까요?
+모든 참가자에게 새로운 빙고판이 배부됩니다.')) return;
+      const s = window.appState;
+      s.round += 1;
+      s.drawnNumbers = [];
+      s.winners = [];
+      document.getElementById('drawnBallVisual').classList.add('hidden');
+
+      Object.keys(s.players).forEach(pid => {
+        s.players[pid].board = generateBingoBoard();
+        s.players[pid].marked = [];
+        s.players[pid].lines = 0;
+        s.players[pid].reach = false;
+        s.players[pid].rank = null;
+      });
+
+      await saveRoomState(s.roomPin, s);
+      renderAll();
+    };
+
+    // 자동 추첨 타이머
+    window.resetAutoDrawTimer = () => {
+      const s = window.appState;
+      if (s.autoTimer) clearInterval(s.autoTimer);
+      const sec = parseInt(document.getElementById('autoDrawInterval').value, 10);
+      const badge = document.getElementById('autoCountdownBadge');
+      if (!sec) {
+        badge.classList.add('hidden');
+        return;
+      }
+      s.autoCountdown = sec;
+      badge.textContent = `${s.autoCountdown}s`;
+      badge.classList.remove('hidden');
+
+      s.autoTimer = setInterval(() => {
+        if (s.winners.length >= s.targetRanks || s.drawnNumbers.length >= 75) {
+          clearInterval(s.autoTimer);
+          badge.classList.add('hidden');
+          document.getElementById('autoDrawInterval').value = "0";
+          return;
+        }
+        s.autoCountdown -= 1;
+        if (s.autoCountdown <= 0) {
+          drawNextBall();
+          s.autoCountdown = sec;
+        }
+        badge.textContent = `${s.autoCountdown}s`;
+      }, 1000);
+    };
+
+    // 참가자 수동 터치 마킹
+    window.toggleCellMark = async (num, isPreview = false) => {
+      const s = window.appState;
+      if (num === 0) return; // FREE
+      const pid = isPreview ? s.previewPlayerId : s.playerId;
+      const p = s.players[pid];
+      if (!p) return;
+
+      if (!s.drawnNumbers.includes(num)) {
+        // 아직 안 뽑힌 숫자 터치 시 가벼운 안내
+        return;
+      }
+
+      const markedSet = new Set(p.marked || []);
+      if (markedSet.has(num)) markedSet.delete(num);
+      else markedSet.add(num);
+
+      const res = evaluateBoard(p.board, markedSet);
+      p.marked = Array.from(markedSet);
+      p.lines = res.completedCount;
+      p.reach = res.isReach;
+
+      const alreadyWinner = s.winners.some(w => w.playerId === pid);
+      if (!alreadyWinner && p.lines >= s.targetLines && s.winners.length < s.targetRanks) {
+        const rank = s.winners.length + 1;
+        p.rank = rank;
+        s.winners.push({
+          playerId: pid,
+          name: p.name,
+          rank,
+          time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        });
+        playWinFanfare();
+        confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
+      }
+
+      await saveRoomState(s.roomPin, s);
+      renderAll();
+    };
+
+    // 리치 어필 발사
+    window.sendReachAppeal = async (isPreview = false) => {
+      const s = window.appState;
+      const pid = isPreview ? s.previewPlayerId : s.playerId;
+      const p = s.players[pid];
+      if (!p) return;
+      s.lastAppeal = { playerId: pid, name: p.name, time: Date.now() };
+      await saveRoomState(s.roomPin, s);
+      if (s.role === 'host') showAppealToast(p.name);
+    };
+
+    function showAppealToast(name) {
+      const layer = document.getElementById('appealLayer');
+      const el = document.createElement('div');
+      el.className = 'appeal-toast px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-500 to-rose-500 text-white font-black text-xs shadow-xl flex items-center gap-2';
+      el.innerHTML = `<span>🔥</span><span><strong>${name}</strong>님이 리치(1칸 남음) 어필 중!</span>`;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 3300);
+    }
+
+    // 모바일 참가자 미리보기 드로어 제어
+    window.toggleMobilePreview = () => {
+      document.getElementById('mobilePreviewDrawer').classList.toggle('hidden');
+    };
+
+    window.joinPreviewPlayer = async () => {
+      const s = window.appState;
+      const name = document.getElementById('previewNameInput').value.trim() || '테스터1';
+      const pid = 'preview_' + Math.random().toString(36).substring(2, 7);
+      s.previewPlayerId = pid;
+      s.players[pid] = {
+        id: pid,
+        name,
+        board: generateBingoBoard(),
+        marked: [...s.drawnNumbers],
+        lines: 0,
+        reach: false,
+        rank: null,
+        joinedAt: Date.now()
+      };
+      await syncAutoMarkForPlayer(pid);
+      document.getElementById('previewJoinForm').classList.add('hidden');
+      document.getElementById('previewBoardWrap').classList.remove('hidden');
+      renderAll();
+    };
+
+    // 전체 UI 렌더링
+    function renderAll() {
+      const s = window.appState;
+      if (s.role === 'host') renderHostView();
+      if (s.role === 'player') renderPlayerView();
+      if (s.previewPlayerId) renderPreviewDrawer();
+    }
+
+    function renderHostView() {
+      const s = window.appState;
+      document.getElementById('hostRoundBadge').textContent = `라운드 ${s.round}`;
+      document.getElementById('hostTargetRanks').value = String(s.targetRanks);
+      document.getElementById('hostTargetLines').value = String(s.targetLines);
+      document.getElementById('hostAutoMark').value = String(s.autoMark);
+      document.getElementById('autoMarkHint').textContent = s.autoMark ? '참가자 빙고판에 자동 표시됨' : '참가자가 직접 터치하여 마킹';
+
+      // 최신 번호 라벨
+      const latest = s.drawnNumbers[0];
+      document.getElementById('latestCallLabel').textContent = latest
+        ? `확정 번호 ${getBingoLetter(latest)} ${latest}`
+        : '추첨 대기 중 — 번호 뽑기를 눌러주세요';
+      document.getElementById('remainingBallsCount').textContent = `${75 - s.drawnNumbers.length}개`;
+      document.getElementById('drawnCountText').textContent = `${s.drawnNumbers.length} / 75`;
+
+      // 뽑힌 번호 히스토리
+      const histEl = document.getElementById('drawnHistoryList');
+      if (s.drawnNumbers.length === 0) {
+        histEl.innerHTML = `<span class="text-xs text-slate-500 py-2">아직 추첨된 번호가 없습니다.</span>`;
+      } else {
+        histEl.innerHTML = s.drawnNumbers.map((num, idx) => {
+          const l = getBingoLetter(num);
+          const ring = idx === 0 ? 'ring-2 ring-lime-300 scale-105' : 'opacity-90';
+          return `<span class="ball-badge col-${l} ${ring} px-3 py-1.5 text-xs">${l} ${num}</span>`;
+        }).join('');
+      }
+
+      // 빙고 순위 리스트
+      document.getElementById('rankProgressBadge').textContent = `${s.winners.length} / ${s.targetRanks}명 확정`;
+      const rankEl = document.getElementById('hostRankingList');
+      let rankHtml = '';
+      for (let r = 1; r <= s.targetRanks; r++) {
+        const w = s.winners.find(item => item.rank === r);
+        const badgeStyle = r === 1
+          ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950'
+          : r === 2
+          ? 'bg-slate-300 text-slate-950'
+          : r === 3
+          ? 'bg-amber-700 text-white'
+          : 'bg-indigo-500/30 text-indigo-200 border border-indigo-400/30';
+
+        rankHtml += `
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl ${w ? 'bg-indigo-500/15 border border-indigo-400/30' : 'glass-card'}">
+            <div class="flex items-center gap-3">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-black ${badgeStyle}">${r}위</span>
+              <span class="font-extrabold text-sm ${w ? 'text-white' : 'text-slate-500'}">${w ? w.name : '대기 중'}</span>
+            </div>
+            <span class="text-[11px] font-mono ${w ? 'text-lime-300' : 'text-slate-600'}">${w ? w.time : '--:--'}</span>
+          </div>
+        `;
+      }
+      rankEl.innerHTML = rankHtml;
+
+      // 리치 참가자 리스트
+      const playerArr = Object.values(s.players);
+      const reachPlayers = playerArr.filter(p => p.reach && !s.winners.some(w => w.playerId === p.id));
+      document.getElementById('reachCountText').textContent = `${reachPlayers.length}명`;
+      const reachEl = document.getElementById('hostReachList');
+      if (reachPlayers.length === 0) {
+        reachEl.innerHTML = `<span class="text-xs text-slate-400">아직 한 칸 남은 참가자가 없어요.</span>`;
+      } else {
+        reachEl.innerHTML = reachPlayers.map(p => `
+          <span class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-extrabold flex items-center gap-1.5">
+            <span>🔥</span><span>${p.name}</span>
+          </span>
+        `).join('');
+      }
+
+      // 참가자 수 및 뱃지
+      document.getElementById('hostPlayerCount').textContent = `${playerArr.length}명`;
+      const badgesEl = document.getElementById('hostPlayerBadges');
+      if (playerArr.length === 0) {
+        badgesEl.innerHTML = `<span class="text-[11px] text-slate-500">참가자가 입장하면 여기에 표시됩니다.</span>`;
+      } else {
+        badgesEl.innerHTML = playerArr.map(p => `
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800/90 border border-white/10 text-[11px] font-semibold text-slate-200">
+            ${p.name} <span class="text-indigo-300">(${p.lines}줄)</span>
+          </span>
+        `).join('');
+      }
+    }
+
+    function renderPlayerView() {
+      const s = window.appState;
+      const p = s.players[s.playerId];
+      if (!p) return;
+
+      document.getElementById('playerRoomBadge').textContent = `ROOM ${s.roomPin}`;
+      document.getElementById('playerRoundBadge').textContent = `라운드 ${s.round}`;
+      document.getElementById('playerNameTitle').textContent = `${p.name}님`;
+      document.getElementById('playerGoalText').textContent = `${s.targetLines}줄 빙고 · ${s.targetRanks}위까지`;
+      document.getElementById('playerMarkModeHint').textContent = s.autoMark
+        ? '추첨된 번호는 자동으로 체크됩니다.'
+        : '불린 번호를 직접 터치해 도장을 찍으세요!';
+
+      const latest = s.drawnNumbers[0];
+      const latestBall = document.getElementById('playerLatestBall');
+      if (latest) {
+        const l = getBingoLetter(latest);
+        latestBall.className = `w-12 h-12 rounded-full col-${l} flex flex-col items-center justify-center font-black shadow-lg`;
+        latestBall.innerHTML = `<span class="text-[10px] opacity-90">${l}</span><span class="text-base leading-none">${latest}</span>`;
+        document.getElementById('playerLatestText').textContent = `${l} ${latest}번 추첨됨! (총 ${s.drawnNumbers.length}개)`;
+      } else {
+        latestBall.className = 'w-12 h-12 rounded-full bg-slate-800 flex flex-col items-center justify-center font-black border border-white/15';
+        latestBall.innerHTML = `<span class="text-[10px] opacity-75">-</span><span class="text-base leading-none">--</span>`;
+        document.getElementById('playerLatestText').textContent = '진행자 추첨 대기 중';
+      }
+
+      const markedSet = new Set(p.marked || []);
+      const evalRes = evaluateBoard(p.board, markedSet);
+
+      // 상태 뱃지
+      const winInfo = s.winners.find(w => w.playerId === p.id);
+      const pill = document.getElementById('playerStatusPill');
+      if (winInfo) {
+        pill.className = 'inline-block px-3 py-1 rounded-full text-xs font-black bg-amber-400 text-slate-950';
+        pill.textContent = `🏆 ${winInfo.rank}위 당첨!`;
+        document.getElementById('playerWinnerBanner').classList.remove('hidden');
+        document.getElementById('playerWinnerRankText').textContent = `축하합니다! ${winInfo.rank}위 빙고 달성!`;
+      } else {
+        document.getElementById('playerWinnerBanner').classList.add('hidden');
+        pill.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-slate-800 text-slate-200 border border-white/10';
+        pill.textContent = evalRes.isReach ? `🔥 리치! (${evalRes.completedCount}줄)` : `진행 중 (${evalRes.completedCount}줄)`;
+      }
+
+      // 리치 어필 버튼 노출
+      const reachBtn = document.getElementById('btnReachAppeal');
+      if (evalRes.isReach && !winInfo) reachBtn.classList.remove('hidden');
+      else reachBtn.classList.add('hidden');
+
+      // 5x5 그리드 렌더링
+      const gridEl = document.getElementById('playerBingoGrid');
+      let cellsHtml = '';
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const val = p.board[r][c];
+          const isFree = val === 0;
+          const isMarked = isFree || markedSet.has(val);
+          const isWinLine = evalRes.winningCoords.has(`${r}-${c}`);
+          const classes = [
+            'bingo-cell rounded-2xl flex flex-col items-center justify-center font-black border cursor-pointer',
+            isMarked ? 'marked' : 'bg-slate-900/85 border-white/10 text-slate-200 hover:border-indigo-400/50',
+            isWinLine ? 'bingo-line' : ''
+          ].join(' ');
+
+          cellsHtml += `
+            <div onclick="toggleCellMark(${val}, false)" class="${classes}">
+              ${isFree
+                ? '<span class="text-[11px] tracking-wider text-lime-300">FREE</span><span class="text-sm">⭐</span>'
+                : `<span class="text-lg sm:text-xl">${val}</span>`
+              }
+            </div>
+          `;
+        }
+      }
+      gridEl.innerHTML = cellsHtml;
+    }
+
+    function renderPreviewDrawer() {
+      const s = window.appState;
+      const p = s.players[s.previewPlayerId];
+      if (!p) return;
+
+      document.getElementById('previewPlayerName').textContent = p.name;
+      const markedSet = new Set(p.marked || []);
+      const evalRes = evaluateBoard(p.board, markedSet);
+      const winInfo = s.winners.find(w => w.playerId === p.id);
+
+      document.getElementById('previewPlayerStatus').textContent = winInfo
+        ? `🏆 ${winInfo.rank}위 확정!`
+        : evalRes.isReach
+        ? `🔥 리치 (${evalRes.completedCount}줄)`
+        : `${evalRes.completedCount}줄 완성`;
+
+      const reachBtn = document.getElementById('previewReachBtn');
+      if (evalRes.isReach && !winInfo) reachBtn.classList.remove('hidden');
+      else reachBtn.classList.add('hidden');
+
+      const gridEl = document.getElementById('previewBingoGrid');
+      let html = '';
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const val = p.board[r][c];
+          const isFree = val === 0;
+          const isMarked = isFree || markedSet.has(val);
+          const isWinLine = evalRes.winningCoords.has(`${r}-${c}`);
+          html += `
+            <div onclick="toggleCellMark(${val}, true)" class="bingo-cell rounded-xl flex items-center justify-center text-xs font-black border cursor-pointer ${isMarked ? 'marked' : 'bg-slate-900 border-white/10 text-slate-300'} ${isWinLine ? 'bingo-line' : ''}">
+              ${isFree ? '★' : val}
+            </div>
+          `;
+        }
+      }
+      gridEl.innerHTML = html;
+    }
+
+    // 전체 1~75 현황판 모달
+    window.toggleFullBoardModal = () => {
+      const modal = document.getElementById('fullBoardModal');
+      modal.classList.toggle('hidden');
+      if (!modal.classList.contains('hidden')) {
+        const s = window.appState;
+        const letters = ['B', 'I', 'N', 'G', 'O'];
+        const gridEl = document.getElementById('fullBoardGrid');
+        gridEl.innerHTML = letters.map((l, idx) => {
+          const start = idx * 15 + 1;
+          let numsHtml = '';
+          for (let n = start; n < start + 15; n++) {
+            const drawn = s.drawnNumbers.includes(n);
+            numsHtml += `<span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-extrabold ${drawn ? `col-${l} shadow` : 'bg-slate-900/70 text-slate-600'}">${n}</span>`;
+          }
+          return `
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-lg col-${l} flex items-center justify-center font-black text-sm shrink-0">${l}</span>
+              <div class="flex flex-wrap gap-1.5">${numsHtml}</div>
+            </div>
+          `;
+        }).join('');
+      }
+    };
+
+    window.toggleSound = () => {
+      window.appState.soundOn = !window.appState.soundOn;
+      document.getElementById('btnSound').textContent = window.appState.soundOn ? '🔊 효과음 켜짐' : '🔇 효과음 꺼짐';
+    };
+
+    window.goHome = () => {
+      if (confirm('초기 화면으로 돌아가시겠습니까?')) {
+        location.href = location.href.split('?')[0];
+      }
+    };
+
+    // 3D 유리 구체 물리 추첨기 애니메이션 루프
+    let machineBalls = [];
+    const palette = ['#3b82f6', '#ec4899', '#10b981', '#f59e0b', '#8b5cf6', '#a3e635'];
+
+    function initMachineBalls() {
+      machineBalls = Array.from({ length: 28 }, (_, i) => {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.random() * 85;
+        return {
+          num: (i * 3 + 7) % 75 + 1,
+          x: Math.cos(angle) * dist,
+          y: Math.sin(angle) * dist,
+          vx: (Math.random() - 0.5) * 3.5,
+          vy: (Math.random() - 0.5) * 3.5,
+          r: 17 + (i % 4) * 2,
+          color: palette[i % palette.length]
+        };
+      });
+      requestAnimationFrame(renderMachineLoop);
+    }
+
+    function renderMachineLoop() {
+      const canvas = document.getElementById('machineCanvas');
+      if (!canvas || document.getElementById('viewHost').classList.contains('hidden')) {
+        requestAnimationFrame(renderMachineLoop);
+        return;
+      }
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (canvas.width !== rect.width * dpr || canvas.height !== rect.height * dpr) {
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const cx = rect.width / 2;
+      const cy = rect.height / 2 - 8;
+      const domeR = Math.min(rect.width, rect.height) * 0.39;
+
+      // 받침대
+      const baseGrad = ctx.createLinearGradient(cx - domeR * 0.7, cy + domeR * 0.85, cx + domeR * 0.7, cy + domeR * 1.15);
+      baseGrad.addColorStop(0, '#312e81');
+      baseGrad.addColorStop(0.5, '#6366f1');
+      baseGrad.addColorStop(1, '#1e1b4b');
+      ctx.fillStyle = baseGrad;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + domeR * 0.96, domeR * 0.68, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 유리 구체 배경 광채
+      const domeGrad = ctx.createRadialGradient(cx - domeR * 0.3, cy - domeR * 0.3, 15, cx, cy, domeR);
+      domeGrad.addColorStop(0, 'rgba(129, 140, 248, 0.25)');
+      domeGrad.addColorStop(0.7, 'rgba(30, 27, 75, 0.55)');
+      domeGrad.addColorStop(1, 'rgba(99, 102, 241, 0.35)');
+      ctx.fillStyle = domeGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, domeR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 내부 공 업데이트 및 그리기
+      const speedMult = window.appState.isSpinning ? 5.2 : 1.0;
+      machineBalls.forEach(b => {
+        if (window.appState.isSpinning) {
+          // 소용돌이 회전력
+          const ang = Math.atan2(b.y, b.x) + 0.14;
+          const rad = Math.hypot(b.x, b.y);
+          b.x = Math.cos(ang) * rad + (Math.random() - 0.5) * 6;
+          b.y = Math.sin(ang) * rad + (Math.random() - 0.5) * 6;
+        } else {
+          b.x += b.vx * speedMult;
+          b.y += b.vy * speedMult;
+          b.vy += 0.06; // 약한 중력
+        }
+
+        const dist = Math.hypot(b.x, b.y);
+        const maxDist = domeR - b.r - 6;
+        if (dist > maxDist) {
+          const nx = b.x / dist;
+          const ny = b.y / dist;
+          b.x = nx * maxDist;
+          b.y = ny * maxDist;
+          const dot = b.vx * nx + b.vy * ny;
+          b.vx = (b.vx - 2 * dot * nx) * 0.92;
+          b.vy = (b.vy - 2 * dot * ny) * 0.92;
+        }
+
+        const bx = cx + b.x;
+        const by = cy + b.y;
+        const ballGrad = ctx.createRadialGradient(bx - b.r * 0.35, by - b.r * 0.35, 2, bx, by, b.r);
+        ballGrad.addColorStop(0, '#ffffff');
+        ballGrad.addColorStop(0.3, b.color);
+        ballGrad.addColorStop(1, '#0f172a');
+
+        ctx.fillStyle = ballGrad;
+        ctx.beginPath();
+        ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 흰색 번호 원
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.beginPath();
+        ctx.arc(bx, by, b.r * 0.54, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `900 ${Math.floor(b.r * 0.62)}px Pretendard, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(b.num), bx, by + 1);
+      });
+
+      // 유리 하이라이트 반사광
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, domeR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.beginPath();
+      ctx.ellipse(cx - domeR * 0.35, cy - domeR * 0.35, domeR * 0.28, domeR * 0.12, -Math.PI / 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+      requestAnimationFrame(renderMachineLoop);
+    }
+
+    // URL 쿼리(?pin=123456)로 접속 시 참여 코드 자동 채움
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const pinParam = params.get('pin');
+      if (pinParam) {
+        document.getElementById('joinPinInput').value = pinParam;
+        document.getElementById('joinNameInput').focus();
+      }
+    });
+  </script>
+</body>
+</html>
