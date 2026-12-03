@@ -27,9 +27,6 @@
       background: rgba(15, 23, 42, 0.65);
       border: 1px solid rgba(148, 163, 184, 0.15);
     }
-    .neon-glow {
-      box-shadow: 0 0 25px rgba(99, 102, 241, 0.45), inset 0 0 12px rgba(129, 140, 248, 0.25);
-    }
     .ball-badge {
       display: inline-flex;
       align-items: center;
@@ -86,7 +83,6 @@
 </head>
 <body class="antialiased selection:bg-indigo-500 selection:text-white">
 
-  <!-- 상단 네비게이션 -->
   <header class="sticky top-0 z-40 glass border-b border-white/10 px-4 md:px-8 py-3">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
@@ -96,7 +92,7 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="font-black tracking-wider text-lg md:text-xl bg-gradient-to-r from-white via-indigo-200 to-lime-300 bg-clip-text text-transparent">BINGO CLUB</span>
-            <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">LIVE</span>
+            <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">LIVE v2.0</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">실시간 클라우드 동기화 라이브 추첨 플랫폼</p>
         </div>
@@ -114,7 +110,6 @@
     </div>
   </header>
 
-  <!-- 메인 컨테이너 -->
   <main class="max-w-7xl mx-auto px-4 md:px-8 py-6">
 
     <!-- 1. 시작 로비 화면 -->
@@ -133,7 +128,6 @@
       </div>
 
       <div class="grid md:grid-cols-2 gap-6">
-        <!-- 진행자 개설 카드 -->
         <div class="glass rounded-3xl p-7 flex flex-col justify-between hover:border-indigo-400/40 transition group">
           <div>
             <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition">
@@ -165,13 +159,12 @@
                 </select>
               </div>
             </div>
-            <button onclick="createHostRoom()" class="w-full py-3.5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-lg shadow-indigo-600/30 transition active:scale-[0.99]">
+            <button type="button" onclick="createHostRoom()" class="w-full py-3.5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-lg shadow-indigo-600/30 transition active:scale-[0.99] cursor-pointer">
               새 빙고방 개설하기 →
             </button>
           </div>
         </div>
 
-        <!-- 참가자 입장 카드 -->
         <div class="glass rounded-3xl p-7 flex flex-col justify-between hover:border-lime-400/40 transition group">
           <div>
             <div class="w-12 h-12 rounded-2xl bg-lime-500/20 border border-lime-400/30 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition">
@@ -189,7 +182,7 @@
             <div>
               <input id="joinNameInput" type="text" maxlength="12" placeholder="참가자 닉네임 입력" class="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-700 focus:border-lime-400 focus:outline-none text-sm font-semibold" />
             </div>
-            <button onclick="joinAsPlayer()" class="w-full py-3.5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-lime-400 to-emerald-500 hover:from-lime-300 hover:to-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/25 transition active:scale-[0.99]">
+            <button type="button" onclick="joinAsPlayer()" class="w-full py-3.5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-lime-400 to-emerald-500 hover:from-lime-300 hover:to-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/25 transition active:scale-[0.99] cursor-pointer">
               빙고판 받고 입장하기 →
             </button>
           </div>
@@ -199,7 +192,6 @@
 
     <!-- 2. 진행자 (HOST) 대시보드 화면 -->
     <section id="viewHost" class="hidden space-y-5">
-      <!-- 상단 타이틀 바 -->
       <div class="glass rounded-2xl p-4 md:px-6 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3">
           <span class="px-3 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 font-black text-xs tracking-wider">LIVE DRAW</span>
@@ -238,16 +230,13 @@
             </select>
           </div>
 
-          <button id="btnSound" onclick="toggleSound()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 font-bold text-slate-200 transition">
+          <button id="btnSound" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 font-bold text-slate-200 transition">
             🔊 효과음 켜짐
           </button>
         </div>
       </div>
 
-      <!-- 메인 12그리드 레이아웃 -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-
-        <!-- 좌측 7컬럼: 3D 추첨기 & 컨트롤 & 뽑힌 번호 히스토리 -->
         <div class="lg:col-span-7 space-y-5">
           <div class="glass rounded-3xl p-5 md:p-6 relative overflow-hidden">
             <div class="flex items-center justify-between mb-3">
@@ -266,11 +255,9 @@
               </div>
             </div>
 
-            <!-- 3D 물리 추첨기 캔버스 -->
             <div class="relative rounded-2xl bg-gradient-to-b from-indigo-950/90 via-slate-900/95 to-slate-950 border border-indigo-400/20 shadow-inner overflow-hidden flex items-center justify-center" style="height: 360px;">
               <canvas id="machineCanvas" class="w-full h-full block"></canvas>
 
-              <!-- 중앙 확정 번호 오버레이 -->
               <div id="drawnBallOverlay" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                 <div id="drawnBallVisual" class="hidden w-36 h-36 md:w-44 md:h-44 rounded-full flex flex-col items-center justify-center shadow-2xl border-4 border-white/60">
                   <span id="drawnBallLetter" class="text-xl md:text-2xl font-black tracking-widest opacity-90">O</span>
@@ -278,10 +265,8 @@
                 </div>
               </div>
 
-              <!-- 리치 어필 플로팅 알림 영역 -->
               <div id="appealLayer" class="pointer-events-none absolute inset-x-4 bottom-12 flex flex-col items-end gap-2 z-20"></div>
 
-              <!-- 하단 상태 바 -->
               <div class="absolute bottom-3 inset-x-4 flex items-center justify-between text-xs bg-slate-950/75 backdrop-blur-md px-3.5 py-2 rounded-xl border border-white/10">
                 <div class="flex items-center gap-2">
                   <span class="w-1 h-4 rounded-full bg-lime-400"></span>
@@ -291,13 +276,12 @@
               </div>
             </div>
 
-            <!-- 추첨 액션 버튼 -->
             <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2.5">
-                <button id="btnDrawBall" onclick="drawNextBall()" class="px-6 py-3.5 rounded-2xl font-black text-sm md:text-base bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:brightness-110 text-white shadow-lg shadow-indigo-500/35 transition active:scale-95 flex items-center gap-2">
+                <button id="btnDrawBall" type="button" onclick="drawNextBall()" class="px-6 py-3.5 rounded-2xl font-black text-sm md:text-base bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:brightness-110 text-white shadow-lg shadow-indigo-500/35 transition active:scale-95 flex items-center gap-2 cursor-pointer">
                   <span>🎱 번호 뽑기</span>
                 </button>
-                <button onclick="startNewRound()" class="px-4 py-3.5 rounded-2xl font-bold text-xs md:text-sm bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-white/10 transition">
+                <button type="button" onclick="startNewRound()" class="px-4 py-3.5 rounded-2xl font-bold text-xs md:text-sm bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-white/10 transition cursor-pointer">
                   🔄 새 라운드
                 </button>
               </div>
@@ -308,11 +292,10 @@
             </div>
           </div>
 
-          <!-- 뽑힌 번호 히스토리 & 전체 현황판 -->
           <div class="glass rounded-3xl p-5">
             <div class="flex items-center justify-between mb-3">
               <h4 class="font-extrabold text-sm">뽑힌 번호 <span id="drawnCountText" class="text-lime-300 ml-1">0 / 75</span></h4>
-              <button onclick="toggleFullBoardModal()" class="text-xs text-indigo-300 hover:text-indigo-200 font-semibold underline underline-offset-4">
+              <button type="button" onclick="toggleFullBoardModal()" class="text-xs text-indigo-300 hover:text-indigo-200 font-semibold underline underline-offset-4">
                 전체 1~75 현황판 보기
               </button>
             </div>
@@ -322,10 +305,7 @@
           </div>
         </div>
 
-        <!-- 우측 5컬럼: 빙고 순위 / 리치 참가자 / QR 접속 카드 -->
         <div class="lg:col-span-5 space-y-5">
-
-          <!-- 빙고 순위 카드 -->
           <div class="glass rounded-3xl p-5">
             <div class="flex items-center justify-between mb-3.5">
               <div class="flex items-center gap-2">
@@ -336,12 +316,9 @@
                 0 / 3명 확정
               </span>
             </div>
-            <div id="hostRankingList" class="space-y-2 max-h-56 overflow-y-auto pr-1">
-              <!-- 동적 렌더링 -->
-            </div>
+            <div id="hostRankingList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
           </div>
 
-          <!-- 리치 (한 칸 남은 참가자) 카드 -->
           <div class="glass rounded-3xl p-5">
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2">
@@ -354,7 +331,6 @@
             </div>
           </div>
 
-          <!-- QR로 빙고방 참가 카드 (배포 URL 커스텀 설정 포함) -->
           <div class="glass rounded-3xl p-5 border-indigo-400/25">
             <div class="flex items-start justify-between gap-4">
               <div class="space-y-2 flex-1 min-w-0">
@@ -368,26 +344,24 @@
                   참여 코드 <strong id="hostRoomPinText" class="text-indigo-300 tracking-widest text-sm font-black">------</strong>
                 </p>
 
-                <!-- 접속 링크 표시 및 복사 -->
                 <div class="flex items-center gap-1.5 pt-1">
                   <input id="shareUrlDisplay" type="text" readonly class="w-full text-[11px] bg-slate-950/80 border border-white/10 rounded-lg px-2.5 py-1.5 text-slate-300 font-mono truncate" />
-                  <button onclick="copyShareUrl()" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[11px] font-bold text-white transition">
+                  <button type="button" onclick="copyShareUrl()" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[11px] font-bold text-white transition">
                     복사
                   </button>
                 </div>
 
-                <!-- 배포 도메인 URL 커스텀 지정 패널 -->
                 <div class="pt-1">
-                  <button onclick="toggleCustomDomainBox()" class="text-[11px] text-amber-300 hover:text-amber-200 font-semibold flex items-center gap-1">
+                  <button type="button" onclick="toggleCustomDomainBox()" class="text-[11px] text-amber-300 hover:text-amber-200 font-semibold flex items-center gap-1">
                     <span>⚙️ GitHub Pages 등 배포 주소로 QR 연결하기</span>
                   </button>
                   <div id="customDomainBox" class="hidden mt-2 p-2.5 rounded-xl bg-slate-950/90 border border-amber-400/30 space-y-2">
                     <p class="text-[11px] text-slate-400 leading-snug">
-                      미리보기 창 대신 실제 배포한 공개 URL(예: <code class="text-slate-200">https://아이디.github.io/bingo/</code>)을 입력하면 스마트폰 QR 스캔 시 해당 주소로 즉시 연결됩니다.
+                      미리보기 창 대신 실제 배포한 공개 URL을 입력하면 스마트폰 QR 스캔 시 해당 주소로 즉시 연결됩니다.
                     </p>
                     <div class="flex gap-1.5">
-                      <input id="customDomainInput" type="url" placeholder="https://umjibum.github.io/bingo/" class="w-full text-xs bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:border-amber-400 focus:outline-none" />
-                      <button onclick="applyCustomDomain()" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">
+                      <input id="customDomainInput" type="url" placeholder="https://umjibum.github.io/bingo-club-live/" class="w-full text-xs bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:border-amber-400 focus:outline-none" />
+                      <button type="button" onclick="applyCustomDomain()" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">
                         적용
                       </button>
                     </div>
@@ -395,25 +369,21 @@
                 </div>
               </div>
 
-              <!-- QR 코드 박스 -->
               <div class="shrink-0 bg-white p-2.5 rounded-2xl shadow-xl">
                 <div id="hostQrCode" class="w-[104px] h-[104px] flex items-center justify-center"></div>
               </div>
             </div>
 
-            <!-- 접속자 명단 미니 뱃지 -->
             <div id="hostPlayerBadges" class="mt-3 pt-3 border-t border-white/10 flex flex-wrap gap-1.5">
               <span class="text-[11px] text-slate-500">참가자가 입장하면 여기에 표시됩니다.</span>
             </div>
           </div>
-
         </div>
       </div>
     </section>
 
     <!-- 3. 참가자 (PLAYER) 모바일 빙고판 화면 -->
     <section id="viewPlayer" class="hidden max-w-md mx-auto space-y-4 pb-10">
-      <!-- 참가자 상단 상태 카드 -->
       <div class="glass rounded-3xl p-4 flex items-center justify-between">
         <div>
           <div class="flex items-center gap-2">
@@ -429,7 +399,6 @@
         </div>
       </div>
 
-      <!-- 방금 뽑힌 번호 배너 -->
       <div class="glass rounded-2xl p-3.5 flex items-center justify-between border-indigo-400/25">
         <div class="flex items-center gap-3">
           <div id="playerLatestBall" class="w-12 h-12 rounded-full bg-slate-800 flex flex-col items-center justify-center font-black border border-white/15">
@@ -447,7 +416,6 @@
         </div>
       </div>
 
-      <!-- 5x5 빙고판 -->
       <div class="glass rounded-3xl p-4 shadow-2xl">
         <div class="grid grid-cols-5 gap-2 mb-2 text-center font-black text-sm">
           <div class="py-1 rounded-lg bg-blue-500/20 text-blue-300">B</div>
@@ -456,17 +424,14 @@
           <div class="py-1 rounded-lg bg-amber-500/20 text-amber-300">G</div>
           <div class="py-1 rounded-lg bg-violet-500/20 text-violet-300">O</div>
         </div>
-        <div id="playerBingoGrid" class="grid grid-cols-5 gap-2">
-          <!-- 25칸 동적 렌더링 -->
-        </div>
+        <div id="playerBingoGrid" class="grid grid-cols-5 gap-2"></div>
         <p id="playerMarkModeHint" class="text-center text-[11px] text-slate-400 mt-3">
           추첨된 번호는 자동으로 체크됩니다.
         </p>
       </div>
 
-      <!-- 리치 어필 & 당첨 액션 버튼 -->
       <div id="playerActionArea" class="space-y-2.5">
-        <button id="btnReachAppeal" onclick="sendReachAppeal()" class="hidden w-full py-3.5 rounded-2xl font-black text-sm bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-lg shadow-amber-500/30 animate-bounce">
+        <button id="btnReachAppeal" type="button" onclick="sendReachAppeal()" class="hidden w-full py-3.5 rounded-2xl font-black text-sm bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 shadow-lg shadow-amber-500/30 animate-bounce">
           🔥 리치 어필! (진행자 화면에 불꽃 쏘기)
         </button>
         <div id="playerWinnerBanner" class="hidden glass rounded-2xl p-4 text-center border-amber-400/50 bg-amber-500/10">
@@ -479,21 +444,20 @@
 
   </main>
 
-  <!-- 모바일 참가자 실시간 미리보기 드로어 (진행자 테스트용) -->
   <div id="mobilePreviewDrawer" class="hidden fixed bottom-4 right-4 z-50 w-[330px] max-w-[92vw] glass rounded-3xl p-4 border-2 border-indigo-400/40 shadow-2xl">
     <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-white/10">
       <div class="flex items-center gap-2">
         <span class="text-sm">📱</span>
         <span class="font-extrabold text-xs text-indigo-200">참가자 화면 실시간 미리보기</span>
       </div>
-      <button onclick="toggleMobilePreview()" class="text-xs text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800">닫기</button>
+      <button type="button" onclick="toggleMobilePreview()" class="text-xs text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800">닫기</button>
     </div>
 
     <div id="previewJoinForm" class="space-y-2">
       <p class="text-[11px] text-slate-400">가상 참가자로 즉시 입장해 빙고판 연동과 순위 집계를 테스트해보세요.</p>
       <div class="flex gap-1.5">
         <input id="previewNameInput" type="text" value="테스터1" maxlength="10" class="w-full text-xs bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
-        <button onclick="joinPreviewPlayer()" class="shrink-0 px-3 py-2 rounded-xl bg-lime-400 text-slate-950 font-extrabold text-xs">입장</button>
+        <button type="button" onclick="joinPreviewPlayer()" class="shrink-0 px-3 py-2 rounded-xl bg-lime-400 text-slate-950 font-extrabold text-xs">입장</button>
       </div>
     </div>
 
@@ -503,56 +467,35 @@
         <span id="previewPlayerStatus" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-200">0줄 완성</span>
       </div>
       <div id="previewBingoGrid" class="grid grid-cols-5 gap-1.5"></div>
-      <button id="previewReachBtn" onclick="sendReachAppeal(true)" class="hidden w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-black text-xs">
+      <button id="previewReachBtn" type="button" onclick="sendReachAppeal(true)" class="hidden w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-black text-xs">
         🔥 리치 어필 테스트
       </button>
     </div>
   </div>
 
-  <!-- 전체 1~75 현황판 모달 -->
   <div id="fullBoardModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass rounded-3xl max-w-2xl w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-black text-lg">전체 1 ~ 75 번호 추첨 현황</h3>
-        <button onclick="toggleFullBoardModal()" class="px-3 py-1 rounded-xl bg-slate-800 text-xs font-bold">닫기</button>
+        <button type="button" onclick="toggleFullBoardModal()" class="px-3 py-1 rounded-xl bg-slate-800 text-xs font-bold">닫기</button>
       </div>
       <div id="fullBoardGrid" class="space-y-2"></div>
     </div>
   </div>
 
-  <!-- Firebase SDK (실시간 다중 기기 온라인 동기화) -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, setDoc, getDoc, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  <script>
+    const CLOUD_API_BASE = 'https://kvdb.io/A2k9BingoClubLiveSync2026';
 
-    // 공용 실시간 동기화용 경량 설정 (오프라인/제한 환경 시 BroadcastChannel + LocalStorage 폴백 자동 작동)
-    const firebaseConfig = {
-      apiKey: "AIzaSyDemoBingoClubPublicKeyForRealtimeSync",
-      authDomain: "bingoclub-live-sync.firebaseapp.com",
-      projectId: "bingoclub-live-sync"
-    };
-
-    let db = null;
-    let useCloud = false;
-    try {
-      const app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
-      useCloud = true;
-    } catch (e) {
-      useCloud = false;
-    }
-
-    // 앱 전역 상태
     window.appState = {
-      role: null, // 'host' | 'player'
+      role: null,
       roomPin: null,
       round: 1,
       targetRanks: 3,
       targetLines: 1,
       autoMark: true,
       drawnNumbers: [],
-      players: {}, // { playerId: { id, name, board, marked, lines, reach, rank, joinedAt } }
-      winners: [], // [{ playerId, name, rank, time }]
+      players: {},
+      winners: [],
       lastAppeal: null,
       customDomain: localStorage.getItem('bingo_custom_domain') || '',
       soundOn: true,
@@ -561,58 +504,55 @@
       previewPlayerId: null,
       isSpinning: false,
       autoTimer: null,
-      autoCountdown: 0
+      autoCountdown: 0,
+      lastUpdatedAt: 0
     };
 
-    const bc = new BroadcastChannel('bingo_club_live_channel');
+    let bc = null;
+    try { bc = new BroadcastChannel('bingo_club_live_channel'); } catch (e) {}
 
-    // Web Audio API 신디사이저 사운드
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playTone(freq, type = 'sine', duration = 0.15, delay = 0, gainVal = 0.14) {
-      if (!window.appState.soundOn) return;
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
-      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime + delay);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(audioCtx.currentTime + delay);
-      osc.stop(audioCtx.currentTime + delay + duration);
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
     }
 
-    window.playSpinSound = () => {
-      for (let i = 0; i < 8; i++) {
-        playTone(260 + i * 45, 'triangle', 0.08, i * 0.07, 0.09);
-      }
-    };
-    window.playPopSound = () => {
-      playTone(523.25, 'sine', 0.18, 0, 0.2);
-      playTone(659.25, 'sine', 0.18, 0.08, 0.2);
-      playTone(783.99, 'triangle', 0.35, 0.16, 0.22);
-    };
-    window.playWinFanfare = () => {
-      const notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((n, idx) => playTone(n, 'triangle', 0.35, idx * 0.11, 0.22));
-    };
-    window.playReachSound = () => {
-      playTone(880, 'sine', 0.12, 0, 0.15);
-      playTone(1174.66, 'sine', 0.22, 0.1, 0.15);
-    };
+    function playTone(freq, type = 'sine', duration = 0.15, delay = 0, gainVal = 0.14) {
+      if (!window.appState.soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(gainVal, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      } catch (e) {}
+    }
 
-    // 유틸: 번호 -> B I N G O 문자 및 색상 클래스
-    window.getBingoLetter = (num) => {
+    function playSpinSound() { for (let i = 0; i < 8; i++) playTone(260 + i * 45, 'triangle', 0.08, i * 0.07, 0.09); }
+    function playPopSound() { playTone(523.25, 'sine', 0.18, 0, 0.2); playTone(659.25, 'sine', 0.18, 0.08, 0.2); playTone(783.99, 'triangle', 0.35, 0.16, 0.22); }
+    function playWinFanfare() { [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => playTone(n, 'triangle', 0.35, idx * 0.11, 0.22)); }
+    function playReachSound() { playTone(880, 'sine', 0.12, 0, 0.15); playTone(1174.66, 'sine', 0.22, 0.1, 0.15); }
+
+    function getBingoLetter(num) {
       if (num <= 15) return 'B';
       if (num <= 30) return 'I';
       if (num <= 45) return 'N';
       if (num <= 60) return 'G';
       return 'O';
-    };
+    }
 
-    // 5x5 빙고판 생성 (B:1-15, I:16-30, N:31-45(중앙FREE), G:46-60, O:61-75)
-    window.generateBingoBoard = () => {
+    function generateBingoBoard() {
       const cols = [];
       for (let c = 0; c < 5; c++) {
         const min = c * 15 + 1;
@@ -626,27 +566,16 @@
       const grid = [];
       for (let r = 0; r < 5; r++) {
         const row = [];
-        for (let c = 0; c < 5; c++) {
-          if (r === 2 && c === 2) row.push(0); // FREE
-          else row.push(cols[c][r]);
-        }
+        for (let c = 0; c < 5; c++) row.push(r === 2 && c === 2 ? 0 : cols[c][r]);
         grid.push(row);
       }
       return grid;
-    };
+    }
 
-    // 빙고 줄 및 리치(1칸 남음) 계산
-    window.evaluateBoard = (board, markedSet) => {
+    function evaluateBoard(board, markedSet) {
       const lines = [];
-      // 가로 5줄
-      for (let r = 0; r < 5; r++) {
-        lines.push([[r,0],[r,1],[r,2],[r,3],[r,4]]);
-      }
-      // 세로 5줄
-      for (let c = 0; c < 5; c++) {
-        lines.push([[0,c],[1,c],[2,c],[3,c],[4,c]]);
-      }
-      // 대각선 2줄
+      for (let r = 0; r < 5; r++) lines.push([[r,0],[r,1],[r,2],[r,3],[r,4]]);
+      for (let c = 0; c < 5; c++) lines.push([[0,c],[1,c],[2,c],[3,c],[4,c]]);
       lines.push([[0,0],[1,1],[2,2],[3,3],[4,4]]);
       lines.push([[0,4],[1,3],[2,2],[3,1],[4,0]]);
 
@@ -669,10 +598,11 @@
       });
 
       return { completedCount, isReach, winningCoords };
-    };
+    }
 
-    // 상태 저장 & 동기화 (Cloud + LocalStorage + BroadcastChannel)
     async function saveRoomState(pin, stateObj) {
+      const now = Date.now();
+      stateObj.lastUpdatedAt = now;
       const payload = {
         pin,
         round: stateObj.round,
@@ -683,61 +613,60 @@
         players: stateObj.players,
         winners: stateObj.winners,
         lastAppeal: stateObj.lastAppeal || null,
-        updatedAt: Date.now()
+        updatedAt: now
       };
-      localStorage.setItem(`bingo_room_${pin}`, JSON.stringify(payload));
-      bc.postMessage({ type: 'SYNC_ROOM', payload });
+      try {
+        localStorage.setItem(`bingo_room_${pin}`, JSON.stringify(payload));
+        if (bc) bc.postMessage({ type: 'SYNC_ROOM', payload });
+      } catch (e) {}
 
-      if (useCloud && db) {
-        try {
-          await setDoc(doc(db, "bingo_rooms", pin), payload, { merge: true });
-        } catch (err) {
-          // 클라우드 권한 제한 시 로컬/채널 동기화로 원활히 유지
-        }
-      }
+      try {
+        await fetch(`${CLOUD_API_BASE}/room_${pin}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {}
     }
 
     async function loadRoomState(pin) {
-      if (useCloud && db) {
-        try {
-          const snap = await getDoc(doc(db, "bingo_rooms", pin));
-          if (snap.exists()) return snap.data();
-        } catch (e) {}
-      }
-      const raw = localStorage.getItem(`bingo_room_${pin}`);
-      return raw ? JSON.parse(raw) : null;
+      try {
+        const res = await fetch(`${CLOUD_API_BASE}/room_${pin}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.pin === pin) return data;
+        }
+      } catch (e) {}
+      try {
+        const raw = localStorage.getItem(`bingo_room_${pin}`);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
     }
 
-    let unsubscribeCloud = null;
+    let pollTimer = null;
     function subscribeRoom(pin) {
-      bc.onmessage = (ev) => {
-        if (ev.data?.type === 'SYNC_ROOM' && ev.data.payload.pin === pin) {
-          applyIncomingState(ev.data.payload);
-        }
-      };
-      window.addEventListener('storage', (e) => {
-        if (e.key === `bingo_room_${pin}` && e.newValue) {
-          applyIncomingState(JSON.parse(e.newValue));
-        }
-      });
-      if (useCloud && db) {
-        try {
-          if (unsubscribeCloud) unsubscribeCloud();
-          unsubscribeCloud = onSnapshot(doc(db, "bingo_rooms", pin), (snap) => {
-            if (snap.exists()) {
-              applyIncomingState(snap.data());
-            }
-          });
-        } catch (e) {}
+      if (bc) {
+        bc.onmessage = (ev) => {
+          if (ev.data && ev.data.type === 'SYNC_ROOM' && ev.data.payload.pin === pin) applyIncomingState(ev.data.payload);
+        };
       }
+      window.addEventListener('storage', (e) => {
+        if (e.key === `bingo_room_${pin}` && e.newValue) applyIncomingState(JSON.parse(e.newValue));
+      });
+
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        const remote = await loadRoomState(pin);
+        if (remote && remote.updatedAt > window.appState.lastUpdatedAt) applyIncomingState(remote);
+      }, 1500);
     }
 
     let lastHandledAppealTime = 0;
     function applyIncomingState(data) {
       const s = window.appState;
       const prevWinnersLen = s.winners.length;
-      const prevRound = s.round;
 
+      s.lastUpdatedAt = data.updatedAt || Date.now();
       s.round = data.round || 1;
       s.targetRanks = data.targetRanks || 3;
       s.targetLines = data.targetLines || 1;
@@ -747,36 +676,23 @@
       s.winners = data.winners || [];
       s.lastAppeal = data.lastAppeal || null;
 
-      // 새 라운드 시작 시 참가자 보드 리셋 확인
-      if (s.role === 'player' && s.playerId && s.players[s.playerId]) {
-        if (prevRound !== s.round) {
-          // 진행자가 새 라운드에서 보드를 새로 발급했으므로 동기화
-        }
-        if (s.autoMark) {
-          syncAutoMarkForPlayer(s.playerId);
-        }
-      }
-      if (s.previewPlayerId && s.players[s.previewPlayerId] && s.autoMark) {
-        syncAutoMarkForPlayer(s.previewPlayerId);
-      }
+      if (s.role === 'player' && s.playerId && s.players[s.playerId] && s.autoMark) syncAutoMarkForPlayer(s.playerId);
+      if (s.previewPlayerId && s.players[s.previewPlayerId] && s.autoMark) syncAutoMarkForPlayer(s.previewPlayerId);
 
-      // 리치 어필 토스트 표시 (진행자 화면)
       if (s.role === 'host' && s.lastAppeal && s.lastAppeal.time > lastHandledAppealTime) {
         lastHandledAppealTime = s.lastAppeal.time;
         showAppealToast(s.lastAppeal.name);
         playReachSound();
       }
 
-      // 신규 당첨자 발생 시 폭죽 & 효과음
       if (s.winners.length > prevWinnersLen) {
         playWinFanfare();
-        confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
+        if (typeof confetti === 'function') confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
       }
 
       renderAll();
     }
 
-    // 자동 마킹 및 빙고 달성 자동 등록
     async function syncAutoMarkForPlayer(pid) {
       const s = window.appState;
       const p = s.players[pid];
@@ -785,10 +701,7 @@
       const markedSet = new Set(p.marked || []);
       let changed = false;
       s.drawnNumbers.forEach(num => {
-        if (!markedSet.has(num)) {
-          markedSet.add(num);
-          changed = true;
-        }
+        if (!markedSet.has(num)) { markedSet.add(num); changed = true; }
       });
 
       const evalRes = evaluateBoard(p.board, markedSet);
@@ -797,7 +710,6 @@
         p.lines = evalRes.completedCount;
         p.reach = evalRes.isReach;
 
-        // 목표 줄 수 달성 & 순위 정원 내일 경우 자동 순위 등록
         const alreadyWinner = s.winners.some(w => w.playerId === pid);
         if (!alreadyWinner && p.lines >= s.targetLines && s.winners.length < s.targetRanks) {
           const newRank = s.winners.length + 1;
@@ -813,24 +725,20 @@
       }
     }
 
-    // 1. 진행자 방 개설
-    window.createHostRoom = async () => {
+    async function createHostRoom() {
       const s = window.appState;
       const pin = String(Math.floor(100000 + Math.random() * 900000));
       s.role = 'host';
       s.roomPin = pin;
       s.round = 1;
-      s.targetRanks = parseInt(document.getElementById('lobbyTargetRanks').value, 10);
-      s.targetLines = parseInt(document.getElementById('lobbyTargetLines').value, 10);
+      s.targetRanks = parseInt(document.getElementById('lobbyTargetRanks').value, 10) || 3;
+      s.targetLines = parseInt(document.getElementById('lobbyTargetLines').value, 10) || 1;
       s.drawnNumbers = [];
       s.players = {};
       s.winners = [];
 
       document.getElementById('hostTargetRanks').value = String(s.targetRanks);
       document.getElementById('hostTargetLines').value = String(s.targetLines);
-
-      await saveRoomState(pin, s);
-      subscribeRoom(pin);
 
       document.getElementById('viewLobby').classList.add('hidden');
       document.getElementById('viewHost').classList.remove('hidden');
@@ -839,20 +747,16 @@
       initMachineBalls();
       updateQrAndUrl();
       renderAll();
-    };
 
-    // 2. 참가자 입장
-    window.joinAsPlayer = async () => {
+      await saveRoomState(pin, s);
+      subscribeRoom(pin);
+    }
+
+    async function joinAsPlayer() {
       const pin = document.getElementById('joinPinInput').value.trim();
       const name = document.getElementById('joinNameInput').value.trim();
-      if (pin.length !== 6) {
-        alert('6자리 참여 코드를 정확히 입력해주세요.');
-        return;
-      }
-      if (!name) {
-        alert('참가자 닉네임을 입력해주세요.');
-        return;
-      }
+      if (pin.length !== 6) { alert('6자리 참여 코드를 정확히 입력해주세요.'); return; }
+      if (!name) { alert('참가자 닉네임을 입력해주세요.'); return; }
 
       const existing = await loadRoomState(pin);
       const s = window.appState;
@@ -860,7 +764,6 @@
       s.roomPin = pin;
       s.playerName = name;
 
-      // 재접속 복원 확인
       const savedPid = localStorage.getItem(`bingo_pid_${pin}_${name}`);
       const pid = savedPid || ('p_' + Math.random().toString(36).substring(2, 9));
       localStorage.setItem(`bingo_pid_${pin}_${name}`, pid);
@@ -889,17 +792,16 @@
         };
       }
 
-      await saveRoomState(pin, s);
-      subscribeRoom(pin);
-      if (s.autoMark) await syncAutoMarkForPlayer(pid);
-
       document.getElementById('viewLobby').classList.add('hidden');
       document.getElementById('viewPlayer').classList.remove('hidden');
       renderAll();
-    };
 
-    // QR 코드 및 공유 URL 생성 (커스텀 도메인 지원)
-    window.updateQrAndUrl = () => {
+      await saveRoomState(pin, s);
+      subscribeRoom(pin);
+      if (s.autoMark) await syncAutoMarkForPlayer(pid);
+    }
+
+    function updateQrAndUrl() {
       const s = window.appState;
       if (!s.roomPin) return;
 
@@ -912,62 +814,58 @@
 
       const qrContainer = document.getElementById('hostQrCode');
       qrContainer.innerHTML = '';
-      new QRCode(qrContainer, {
-        text: joinUrl,
-        width: 104,
-        height: 104,
-        colorDark: "#0f172a",
-        colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.M
-      });
-    };
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(qrContainer, {
+          text: joinUrl,
+          width: 104,
+          height: 104,
+          colorDark: "#0f172a",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+    }
 
-    window.toggleCustomDomainBox = () => {
+    function toggleCustomDomainBox() {
       const box = document.getElementById('customDomainBox');
       box.classList.toggle('hidden');
       document.getElementById('customDomainInput').value = window.appState.customDomain;
-    };
+    }
 
-    window.applyCustomDomain = () => {
+    function applyCustomDomain() {
       const val = document.getElementById('customDomainInput').value.trim();
       window.appState.customDomain = val;
       localStorage.setItem('bingo_custom_domain', val);
       updateQrAndUrl();
       alert(val ? '지정한 배포 도메인 주소로 QR 코드가 업데이트되었습니다!' : '기본 현재 주소로 복원되었습니다.');
-    };
+    }
 
-    window.copyShareUrl = () => {
+    function copyShareUrl() {
       const input = document.getElementById('shareUrlDisplay');
       input.select();
-      navigator.clipboard.writeText(input.value);
+      if (navigator.clipboard) navigator.clipboard.writeText(input.value);
       alert('참가 접속 링크가 클립보드에 복사되었습니다!');
-    };
+    }
 
-    // 진행자 설정 변경
-    window.updateRoomSettings = async () => {
+    async function updateRoomSettings() {
       const s = window.appState;
       s.targetRanks = parseInt(document.getElementById('hostTargetRanks').value, 10);
       s.targetLines = parseInt(document.getElementById('hostTargetLines').value, 10);
       s.autoMark = document.getElementById('hostAutoMark').value === 'true';
-      await saveRoomState(s.roomPin, s);
       renderAll();
-    };
+      await saveRoomState(s.roomPin, s);
+    }
 
-    // 번호 뽑기 (3D 물리 회전 + 당첨 공 줌인)
-    window.drawNextBall = async () => {
+    async function drawNextBall() {
       const s = window.appState;
       if (s.isSpinning) return;
-      if (s.drawnNumbers.length >= 75) {
-        alert('1부터 75까지 모든 번호가 추첨되었습니다!');
-        return;
-      }
+      if (s.drawnNumbers.length >= 75) { alert('1부터 75까지 모든 번호가 추첨되었습니다!'); return; }
 
       s.isSpinning = true;
       document.getElementById('btnDrawBall').disabled = true;
       document.getElementById('drawnBallVisual').classList.add('hidden');
       playSpinSound();
 
-      // 850ms 동안 추첨기 공 고속 회전 연출 후 번호 확정
       setTimeout(async () => {
         const available = [];
         for (let i = 1; i <= 75; i++) {
@@ -978,7 +876,6 @@
         s.isSpinning = false;
         document.getElementById('btnDrawBall').disabled = false;
 
-        // 당첨 공 줌인 표시
         const letter = getBingoLetter(picked);
         const visual = document.getElementById('drawnBallVisual');
         visual.className = `w-36 h-36 md:w-44 md:h-44 rounded-full flex flex-col items-center justify-center shadow-2xl border-4 border-white/70 animate-pop col-${letter}`;
@@ -987,9 +884,8 @@
         visual.classList.remove('hidden');
 
         playPopSound();
-        confetti({ particleCount: 45, spread: 55, origin: { y: 0.45 } });
+        if (typeof confetti === 'function') confetti({ particleCount: 45, spread: 55, origin: { y: 0.45 } });
 
-        // 참가자 자동 마킹 동기화
         if (s.autoMark) {
           Object.keys(s.players).forEach(pid => {
             const p = s.players[pid];
@@ -1014,14 +910,13 @@
           });
         }
 
-        await saveRoomState(s.roomPin, s);
         renderAll();
+        await saveRoomState(s.roomPin, s);
       }, 850);
-    };
+    }
 
-    // 새 라운드 시작 (기존 접속자 유지 + 새 빙고판 일괄 배부)
-    window.startNewRound = async () => {
-    if (!confirm('현재 접속한 참가자들을 유지한 채 새 라운드를 시작할까요?\n모든 참가자에게 새로운 빙고판이 배부됩니다.')) return;
+    async function startNewRound() {
+      if (!confirm('현재 접속한 참가자들을 유지한 채 새 라운드를 시작할까요?\n모든 참가자에게 새로운 빙고판이 배부됩니다.')) return;
       const s = window.appState;
       s.round += 1;
       s.drawnNumbers = [];
@@ -1036,20 +931,16 @@
         s.players[pid].rank = null;
       });
 
-      await saveRoomState(s.roomPin, s);
       renderAll();
-    };
+      await saveRoomState(s.roomPin, s);
+    }
 
-    // 자동 추첨 타이머
-    window.resetAutoDrawTimer = () => {
+    function resetAutoDrawTimer() {
       const s = window.appState;
       if (s.autoTimer) clearInterval(s.autoTimer);
       const sec = parseInt(document.getElementById('autoDrawInterval').value, 10);
       const badge = document.getElementById('autoCountdownBadge');
-      if (!sec) {
-        badge.classList.add('hidden');
-        return;
-      }
+      if (!sec) { badge.classList.add('hidden'); return; }
       s.autoCountdown = sec;
       badge.textContent = `${s.autoCountdown}s`;
       badge.classList.remove('hidden');
@@ -1068,20 +959,14 @@
         }
         badge.textContent = `${s.autoCountdown}s`;
       }, 1000);
-    };
+    }
 
-    // 참가자 수동 터치 마킹
-    window.toggleCellMark = async (num, isPreview = false) => {
+    async function toggleCellMark(num, isPreview = false) {
       const s = window.appState;
-      if (num === 0) return; // FREE
+      if (num === 0) return;
       const pid = isPreview ? s.previewPlayerId : s.playerId;
       const p = s.players[pid];
-      if (!p) return;
-
-      if (!s.drawnNumbers.includes(num)) {
-        // 아직 안 뽑힌 숫자 터치 시 가벼운 안내
-        return;
-      }
+      if (!p || !s.drawnNumbers.includes(num)) return;
 
       const markedSet = new Set(p.marked || []);
       if (markedSet.has(num)) markedSet.delete(num);
@@ -1103,23 +988,22 @@
           time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
         });
         playWinFanfare();
-        confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
+        if (typeof confetti === 'function') confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
       }
 
-      await saveRoomState(s.roomPin, s);
       renderAll();
-    };
+      await saveRoomState(s.roomPin, s);
+    }
 
-    // 리치 어필 발사
-    window.sendReachAppeal = async (isPreview = false) => {
+    async function sendReachAppeal(isPreview = false) {
       const s = window.appState;
       const pid = isPreview ? s.previewPlayerId : s.playerId;
       const p = s.players[pid];
       if (!p) return;
       s.lastAppeal = { playerId: pid, name: p.name, time: Date.now() };
-      await saveRoomState(s.roomPin, s);
       if (s.role === 'host') showAppealToast(p.name);
-    };
+      await saveRoomState(s.roomPin, s);
+    }
 
     function showAppealToast(name) {
       const layer = document.getElementById('appealLayer');
@@ -1130,12 +1014,11 @@
       setTimeout(() => el.remove(), 3300);
     }
 
-    // 모바일 참가자 미리보기 드로어 제어
-    window.toggleMobilePreview = () => {
+    function toggleMobilePreview() {
       document.getElementById('mobilePreviewDrawer').classList.toggle('hidden');
-    };
+    }
 
-    window.joinPreviewPlayer = async () => {
+    async function joinPreviewPlayer() {
       const s = window.appState;
       const name = document.getElementById('previewNameInput').value.trim() || '테스터1';
       const pid = 'preview_' + Math.random().toString(36).substring(2, 7);
@@ -1150,13 +1033,12 @@
         rank: null,
         joinedAt: Date.now()
       };
-      await syncAutoMarkForPlayer(pid);
       document.getElementById('previewJoinForm').classList.add('hidden');
       document.getElementById('previewBoardWrap').classList.remove('hidden');
+      await syncAutoMarkForPlayer(pid);
       renderAll();
-    };
+    }
 
-    // 전체 UI 렌더링
     function renderAll() {
       const s = window.appState;
       if (s.role === 'host') renderHostView();
@@ -1172,7 +1054,6 @@
       document.getElementById('hostAutoMark').value = String(s.autoMark);
       document.getElementById('autoMarkHint').textContent = s.autoMark ? '참가자 빙고판에 자동 표시됨' : '참가자가 직접 터치하여 마킹';
 
-      // 최신 번호 라벨
       const latest = s.drawnNumbers[0];
       document.getElementById('latestCallLabel').textContent = latest
         ? `확정 번호 ${getBingoLetter(latest)} ${latest}`
@@ -1180,7 +1061,6 @@
       document.getElementById('remainingBallsCount').textContent = `${75 - s.drawnNumbers.length}개`;
       document.getElementById('drawnCountText').textContent = `${s.drawnNumbers.length} / 75`;
 
-      // 뽑힌 번호 히스토리
       const histEl = document.getElementById('drawnHistoryList');
       if (s.drawnNumbers.length === 0) {
         histEl.innerHTML = `<span class="text-xs text-slate-500 py-2">아직 추첨된 번호가 없습니다.</span>`;
@@ -1192,7 +1072,6 @@
         }).join('');
       }
 
-      // 빙고 순위 리스트
       document.getElementById('rankProgressBadge').textContent = `${s.winners.length} / ${s.targetRanks}명 확정`;
       const rankEl = document.getElementById('hostRankingList');
       let rankHtml = '';
@@ -1218,7 +1097,6 @@
       }
       rankEl.innerHTML = rankHtml;
 
-      // 리치 참가자 리스트
       const playerArr = Object.values(s.players);
       const reachPlayers = playerArr.filter(p => p.reach && !s.winners.some(w => w.playerId === p.id));
       document.getElementById('reachCountText').textContent = `${reachPlayers.length}명`;
@@ -1233,7 +1111,6 @@
         `).join('');
       }
 
-      // 참가자 수 및 뱃지
       document.getElementById('hostPlayerCount').textContent = `${playerArr.length}명`;
       const badgesEl = document.getElementById('hostPlayerBadges');
       if (playerArr.length === 0) {
@@ -1276,7 +1153,6 @@
       const markedSet = new Set(p.marked || []);
       const evalRes = evaluateBoard(p.board, markedSet);
 
-      // 상태 뱃지
       const winInfo = s.winners.find(w => w.playerId === p.id);
       const pill = document.getElementById('playerStatusPill');
       if (winInfo) {
@@ -1290,12 +1166,10 @@
         pill.textContent = evalRes.isReach ? `🔥 리치! (${evalRes.completedCount}줄)` : `진행 중 (${evalRes.completedCount}줄)`;
       }
 
-      // 리치 어필 버튼 노출
       const reachBtn = document.getElementById('btnReachAppeal');
       if (evalRes.isReach && !winInfo) reachBtn.classList.remove('hidden');
       else reachBtn.classList.add('hidden');
 
-      // 5x5 그리드 렌더링
       const gridEl = document.getElementById('playerBingoGrid');
       let cellsHtml = '';
       for (let r = 0; r < 5; r++) {
@@ -1361,8 +1235,7 @@
       gridEl.innerHTML = html;
     }
 
-    // 전체 1~75 현황판 모달
-    window.toggleFullBoardModal = () => {
+    function toggleFullBoardModal() {
       const modal = document.getElementById('fullBoardModal');
       modal.classList.toggle('hidden');
       if (!modal.classList.contains('hidden')) {
@@ -1384,20 +1257,17 @@
           `;
         }).join('');
       }
-    };
+    }
 
-    window.toggleSound = () => {
+    function toggleSound() {
       window.appState.soundOn = !window.appState.soundOn;
       document.getElementById('btnSound').textContent = window.appState.soundOn ? '🔊 효과음 켜짐' : '🔇 효과음 꺼짐';
-    };
+    }
 
-    window.goHome = () => {
-      if (confirm('초기 화면으로 돌아가시겠습니까?')) {
-        location.href = location.href.split('?')[0];
-      }
-    };
+    function goHome() {
+      if (confirm('초기 화면으로 돌아가시겠습니까?')) location.href = location.href.split('?')[0];
+    }
 
-    // 3D 유리 구체 물리 추첨기 애니메이션 루프
     let machineBalls = [];
     const palette = ['#3b82f6', '#ec4899', '#10b981', '#f59e0b', '#8b5cf6', '#a3e635'];
 
@@ -1439,7 +1309,6 @@
       const cy = rect.height / 2 - 8;
       const domeR = Math.min(rect.width, rect.height) * 0.39;
 
-      // 받침대
       const baseGrad = ctx.createLinearGradient(cx - domeR * 0.7, cy + domeR * 0.85, cx + domeR * 0.7, cy + domeR * 1.15);
       baseGrad.addColorStop(0, '#312e81');
       baseGrad.addColorStop(0.5, '#6366f1');
@@ -1449,7 +1318,6 @@
       ctx.ellipse(cx, cy + domeR * 0.96, domeR * 0.68, 22, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // 유리 구체 배경 광채
       const domeGrad = ctx.createRadialGradient(cx - domeR * 0.3, cy - domeR * 0.3, 15, cx, cy, domeR);
       domeGrad.addColorStop(0, 'rgba(129, 140, 248, 0.25)');
       domeGrad.addColorStop(0.7, 'rgba(30, 27, 75, 0.55)');
@@ -1459,11 +1327,9 @@
       ctx.arc(cx, cy, domeR, 0, Math.PI * 2);
       ctx.fill();
 
-      // 내부 공 업데이트 및 그리기
       const speedMult = window.appState.isSpinning ? 5.2 : 1.0;
       machineBalls.forEach(b => {
         if (window.appState.isSpinning) {
-          // 소용돌이 회전력
           const ang = Math.atan2(b.y, b.x) + 0.14;
           const rad = Math.hypot(b.x, b.y);
           b.x = Math.cos(ang) * rad + (Math.random() - 0.5) * 6;
@@ -1471,7 +1337,7 @@
         } else {
           b.x += b.vx * speedMult;
           b.y += b.vy * speedMult;
-          b.vy += 0.06; // 약한 중력
+          b.vy += 0.06;
         }
 
         const dist = Math.hypot(b.x, b.y);
@@ -1498,7 +1364,6 @@
         ctx.arc(bx, by, b.r, 0, Math.PI * 2);
         ctx.fill();
 
-        // 흰색 번호 원
         ctx.fillStyle = 'rgba(255,255,255,0.9)';
         ctx.beginPath();
         ctx.arc(bx, by, b.r * 0.54, 0, Math.PI * 2);
@@ -1511,7 +1376,6 @@
         ctx.fillText(String(b.num), bx, by + 1);
       });
 
-      // 유리 하이라이트 반사광
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -1527,7 +1391,6 @@
       requestAnimationFrame(renderMachineLoop);
     }
 
-    // URL 쿼리(?pin=123456)로 접속 시 참여 코드 자동 채움
     window.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
       const pinParam = params.get('pin');
