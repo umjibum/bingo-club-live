@@ -56,6 +56,38 @@
     }
     .appeal-toast { animation: floatUp 3.2s ease-out forwards; }
 
+    /* 중계 화면 BINGO 당첨 풀스크린 오버레이 연출 */
+    @keyframes bingoBurst {
+      0% { transform: scale(0.35) translateY(30px); opacity: 0; }
+      15% { transform: scale(1.08) translateY(0); opacity: 1; }
+      25% { transform: scale(1) translateY(0); opacity: 1; }
+      88% { transform: scale(1) translateY(0); opacity: 1; }
+      100% { transform: scale(0.9) translateY(-20px); opacity: 0; }
+    }
+    .bingo-celebration-card {
+      animation: bingoBurst 3.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      box-shadow: 0 0 80px rgba(251, 191, 36, 0.65), 0 0 140px rgba(139, 92, 246, 0.55);
+    }
+
+    @keyframes spinRays {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .sunburst-rays {
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(251, 191, 36, 0.18) 0deg 15deg,
+        transparent 15deg 30deg
+      );
+      animation: spinRays 14s linear infinite;
+    }
+
+    @keyframes rankFlash {
+      0% { background-color: rgba(251, 191, 36, 0.45); transform: scale(1.03); }
+      100% { background-color: rgba(99, 102, 241, 0.15); transform: scale(1); }
+    }
+    .rank-new-flash { animation: rankFlash 1.6s ease-out; }
+
     .bingo-cell {
       aspect-ratio: 1 / 1;
       transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -92,7 +124,7 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="font-black tracking-wider text-lg md:text-xl bg-gradient-to-r from-white via-indigo-200 to-lime-300 bg-clip-text text-transparent">BINGO CLUB</span>
-            <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">LIVE v8.0</span>
+            <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">LIVE v9.0</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">Google Apps Script 실시간 클라우드 빙고</p>
         </div>
@@ -109,6 +141,27 @@
       </div>
     </div>
   </header>
+
+  <!-- 중계 화면 풀스크린 BINGO 당첨 스포트라이트 오버레이 -->
+  <div id="bingoCelebrationOverlay" class="hidden pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4 overflow-hidden">
+    <div class="absolute inset-0 bg-slate-950/65 backdrop-blur-sm"></div>
+    <div class="sunburst-rays absolute w-[160vmax] h-[160vmax] opacity-80"></div>
+    <div id="bingoCelebrationCard" class="bingo-celebration-card relative z-10 max-w-lg w-full rounded-[2rem] bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 border-2 border-amber-400 p-8 text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-300 font-black text-xs tracking-widest uppercase mb-3">
+        <span>✨ BINGO WINNER ✨</span>
+      </div>
+      <div class="text-6xl mb-3">🏆</div>
+      <div id="celebRankBadge" class="inline-block px-5 py-1.5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-slate-950 font-black text-2xl md:text-3xl shadow-lg mb-3">
+        1위 당첨!
+      </div>
+      <h2 id="celebPlayerName" class="text-4xl md:text-5xl font-black text-white tracking-tight mb-2">
+        홍길동
+      </h2>
+      <p id="celebSubText" class="text-sm text-indigo-200 font-semibold">
+        축하합니다! 빙고 순위판에 공식 등록되었습니다!
+      </p>
+    </div>
+  </div>
 
   <main class="max-w-7xl mx-auto px-4 md:px-8 py-6">
 
@@ -238,7 +291,7 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-7 space-y-5">
-          <div class="glass rounded-3xl p-5 md:p-6 relative overflow-hidden">
+          <div id="machineCard" class="glass rounded-3xl p-5 md:p-6 relative overflow-hidden transition-all duration-500">
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-lime-400 animate-ping"></span>
@@ -490,7 +543,10 @@
       isSpinning: false,
       autoTimer: null,
       autoCountdown: 0,
-      isSyncing: false
+      isSyncing: false,
+      celebratedWinnerIds: new Set(),
+      celebrationQueue: [],
+      isCelebrating: false
     };
 
     function setConnStatus(ok, text) {
@@ -524,7 +580,6 @@
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 25000);
       try {
-        // 전송 용량 최소화 (board는 시드 기반으로 클라이언트에서 복원)
         const lightPlayer = {
           id: playerObj.id,
           name: playerObj.name,
@@ -560,7 +615,6 @@
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 25000);
       try {
-        // payload 경량화 (각 플레이어의 board 배열 제외하고 전송)
         const lightPlayers = {};
         if (payload.players) {
           Object.keys(payload.players).forEach(pid => {
@@ -631,8 +685,65 @@
 
     function playSpinSound() { for (let i = 0; i < 8; i++) playTone(260 + i * 45, 'triangle', 0.08, i * 0.07, 0.09); }
     function playPopSound() { playTone(523.25, 'sine', 0.18, 0, 0.2); playTone(659.25, 'sine', 0.18, 0.08, 0.2); playTone(783.99, 'triangle', 0.35, 0.16, 0.22); }
-    function playWinFanfare() { [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => playTone(n, 'triangle', 0.35, idx * 0.11, 0.22)); }
+    function playWinFanfare() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.51];
+      notes.forEach((n, idx) => playTone(n, 'triangle', idx === 6 ? 0.6 : 0.25, idx * 0.1, 0.24));
+    }
     function playReachSound() { playTone(880, 'sine', 0.12, 0, 0.15); playTone(1174.66, 'sine', 0.22, 0.1, 0.15); }
+
+    // 중계 화면 대형 BINGO 당첨 축하 이펙트 큐
+    function enqueueBingoCelebration(winnerObj) {
+      const s = window.appState;
+      const key = `${s.round}_${winnerObj.playerId}`;
+      if (s.celebratedWinnerIds.has(key)) return;
+      s.celebratedWinnerIds.add(key);
+      s.celebrationQueue.push(winnerObj);
+      processCelebrationQueue();
+    }
+
+    function processCelebrationQueue() {
+      const s = window.appState;
+      if (s.isCelebrating || s.celebrationQueue.length === 0) return;
+      s.isCelebrating = true;
+      const w = s.celebrationQueue.shift();
+
+      playWinFanfare();
+
+      // 좌우 듀얼 캐논 폭죽 발사
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 110, angle: 60, spread: 70, origin: { x: 0.05, y: 0.7 } });
+        confetti({ particleCount: 110, angle: 120, spread: 70, origin: { x: 0.95, y: 0.7 } });
+        setTimeout(() => {
+          confetti({ particleCount: 90, spread: 100, origin: { y: 0.45 } });
+        }, 450);
+      }
+
+      // 추첨기 카드 골든 하이라이트
+      const machineCard = document.getElementById('machineCard');
+      if (machineCard) {
+        machineCard.classList.add('ring-4', 'ring-amber-400', 'shadow-amber-500/40');
+        setTimeout(() => machineCard.classList.remove('ring-4', 'ring-amber-400', 'shadow-amber-500/40'), 3800);
+      }
+
+      // 풀스크린 스포트라이트 배너 표시
+      const overlay = document.getElementById('bingoCelebrationOverlay');
+      const card = document.getElementById('bingoCelebrationCard');
+      document.getElementById('celebRankBadge').textContent = `BINGO! ${w.rank}위 확정`;
+      document.getElementById('celebPlayerName').textContent = w.name;
+      document.getElementById('celebSubText').textContent = `${s.targetLines}줄 빙고 달성 · ${w.time}`;
+
+      overlay.classList.remove('hidden');
+      // 애니메이션 재시작을 위한 리플로우
+      card.style.animation = 'none';
+      card.offsetHeight;
+      card.style.animation = '';
+
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        s.isCelebrating = false;
+        processCelebrationQueue();
+      }, 3900);
+    }
 
     function getBingoLetter(num) {
       if (num <= 15) return 'B';
@@ -642,7 +753,6 @@
       return 'O';
     }
 
-    // 시드 기반 결정론적 5x5 빙고판 생성 (서버 전송량 절감)
     function seededRandom(seedStr) {
       let h = 2166136261 >>> 0;
       for (let i = 0; i < seedStr.length; i++) {
@@ -765,7 +875,6 @@
     let lastHandledAppealTime = 0;
     function applyIncomingState(remote, fromSaveResponse) {
       const s = window.appState;
-      const prevWinnersLen = s.winners.length;
 
       if (s.role === 'host') {
         const incomingPlayers = remote.players || {};
@@ -780,6 +889,9 @@
         });
         s.winners = Array.from(winnerMap.values()).sort((a, b) => a.rank - b.rank);
         s.lastAppeal = remote.lastAppeal || s.lastAppeal;
+
+        // 새로 확정된 모든 당첨자에 대해 중계 화면 축하 이펙트 실행
+        s.winners.forEach(w => enqueueBingoCelebration(w));
       } else {
         const prevRound = s.round;
         s.round = remote.round || 1;
@@ -816,11 +928,6 @@
         playReachSound();
       }
 
-      if (s.winners.length > prevWinnersLen) {
-        playWinFanfare();
-        if (typeof confetti === 'function') confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
-      }
-
       renderAll();
     }
 
@@ -848,12 +955,14 @@
         if (reachedGoal) {
           const newRank = s.winners.length + 1;
           p.rank = newRank;
-          s.winners.push({
+          const winObj = {
             playerId: pid,
             name: p.name,
             rank: newRank,
             time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-          });
+          };
+          s.winners.push(winObj);
+          if (s.role === 'host') enqueueBingoCelebration(winObj);
         }
         await saveRoomState(s);
       }
@@ -874,6 +983,7 @@
       s.drawnNumbers = [];
       s.players = {};
       s.winners = [];
+      s.celebratedWinnerIds.clear();
 
       const initialPayload = {
         pin,
@@ -1064,12 +1174,14 @@
             if (!alreadyWinner && p.lines >= s.targetLines && s.winners.length < s.targetRanks) {
               const rank = s.winners.length + 1;
               p.rank = rank;
-              s.winners.push({
+              const winObj = {
                 playerId: pid,
                 name: p.name,
                 rank,
                 time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-              });
+              };
+              s.winners.push(winObj);
+              enqueueBingoCelebration(winObj);
             }
           });
         }
@@ -1085,6 +1197,7 @@
       s.round += 1;
       s.drawnNumbers = [];
       s.winners = [];
+      s.celebratedWinnerIds.clear();
       document.getElementById('drawnBallVisual').classList.add('hidden');
 
       Object.keys(s.players).forEach(pid => {
@@ -1146,14 +1259,18 @@
       if (!alreadyWinner && p.lines >= s.targetLines && s.winners.length < s.targetRanks) {
         const rank = s.winners.length + 1;
         p.rank = rank;
-        s.winners.push({
+        const winObj = {
           playerId: pid,
           name: p.name,
           rank,
           time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-        });
-        playWinFanfare();
-        if (typeof confetti === 'function') confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
+        };
+        s.winners.push(winObj);
+        if (s.role === 'host') enqueueBingoCelebration(winObj);
+        else {
+          playWinFanfare();
+          if (typeof confetti === 'function') confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
+        }
       }
 
       renderAll();
@@ -1211,6 +1328,7 @@
       if (s.previewPlayerId) renderPreviewDrawer();
     }
 
+    let prevRenderedWinnerCount = 0;
     function renderHostView() {
       const s = window.appState;
       document.getElementById('hostRoundBadge').textContent = `라운드 ${s.round}`;
@@ -1239,9 +1357,13 @@
 
       document.getElementById('rankProgressBadge').textContent = `${s.winners.length} / ${s.targetRanks}명 확정`;
       const rankEl = document.getElementById('hostRankingList');
+      const hasNewWinner = s.winners.length > prevRenderedWinnerCount;
+      prevRenderedWinnerCount = s.winners.length;
+
       let rankHtml = '';
       for (let r = 1; r <= s.targetRanks; r++) {
         const w = s.winners.find(item => item.rank === r);
+        const isLatestRank = hasNewWinner && w && r === s.winners.length;
         const badgeStyle = r === 1
           ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950'
           : r === 2
@@ -1251,10 +1373,11 @@
           : 'bg-indigo-500/30 text-indigo-200 border border-indigo-400/30';
 
         rankHtml += `
-          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl ${w ? 'bg-indigo-500/15 border border-indigo-400/30' : 'glass-card'}">
-            <div class="flex items-center gap-3">
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl ${w ? 'bg-indigo-500/15 border border-amber-400/40' : 'glass-card'} ${isLatestRank ? 'rank-new-flash' : ''}">
+            <div class="flex items-center gap-2.5">
               <span class="px-2.5 py-0.5 rounded-lg text-xs font-black ${badgeStyle}">${r}위</span>
               <span class="font-extrabold text-sm ${w ? 'text-white' : 'text-slate-500'}">${w ? w.name : '대기 중'}</span>
+              ${w ? '<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300">BINGO</span>' : ''}
             </div>
             <span class="text-[11px] font-mono ${w ? 'text-lime-300' : 'text-slate-600'}">${w ? w.time : '--:--'}</span>
           </div>
